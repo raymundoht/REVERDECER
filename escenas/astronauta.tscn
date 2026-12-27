@@ -1,0 +1,128 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/astronauta.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/animador_astronauta.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/pinza.gd" id="3"]
+[ext_resource type="PackedScene" path="res://escenas/mochila_visual.tscn" id="4"]
+
+[node name="Astronauta" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Cadera" type="Node3D" parent="."]
+position = Vector3(0, 0.59, 0)
+
+[node name="Columna" type="Node3D" parent="Cadera"]
+position = Vector3(0, 0.07, 0)
+
+[node name="MallaTorso" type="MeshInstance3D" parent="Cadera/Columna"]
+
+[node name="Pecho" type="Node3D" parent="Cadera/Columna"]
+position = Vector3(0, 0.37, 0)
+
+[node name="Cuello" type="Node3D" parent="Cadera/Columna/Pecho"]
+position = Vector3(0, 0.14, 0)
+
+[node name="Cabeza" type="Node3D" parent="Cadera/Columna/Pecho/Cuello"]
+position = Vector3(0, 0.04, 0)
+
+[node name="MallaCasco" type="MeshInstance3D" parent="Cadera/Columna/Pecho/Cuello/Cabeza"]
+
+[node name="Antena" type="Node3D" parent="Cadera/Columna/Pecho/Cuello/Cabeza"]
+position = Vector3(0, 0.58, 0.03)
+
+[node name="MallaAntena" type="MeshInstance3D" parent="Cadera/Columna/Pecho/Cuello/Cabeza/Antena"]
+
+[node name="AnclajeMochila" type="Node3D" parent="Cadera/Columna/Pecho"]
+position = Vector3(0, -0.05, 0.3)
+
+[node name="HombroIzquierdo" type="Node3D" parent="Cadera/Columna/Pecho"]
+position = Vector3(-0.29, 0.01, 0)
+
+[node name="BrazoIzquierdo" type="Node3D" parent="Cadera/Columna/Pecho/HombroIzquierdo"]
+rotation = Vector3(0.06, 0, -0.44)
+
+[node name="MallaBrazoIzq" type="MeshInstance3D" parent="Cadera/Columna/Pecho/HombroIzquierdo/BrazoIzquierdo"]
+
+[node name="CodoIzquierdo" type="Node3D" parent="Cadera/Columna/Pecho/HombroIzquierdo/BrazoIzquierdo"]
+position = Vector3(0, -0.22, 0)
+rotation = Vector3(0.18, 0, 0.06)
+
+[node name="MallaAntebrazoIzq" type="MeshInstance3D" parent="Cadera/Columna/Pecho/HombroIzquierdo/BrazoIzquierdo/CodoIzquierdo"]
+
+[node name="ManoIzquierda" type="Node3D" parent="Cadera/Columna/Pecho/HombroIzquierdo/BrazoIzquierdo/CodoIzquierdo"]
+position = Vector3(0, -0.2, 0)
+
+[node name="HombroDerecho" type="Node3D" parent="Cadera/Columna/Pecho"]
+position = Vector3(0.29, 0.01, 0)
+
+[node name="BrazoDerecho" type="Node3D" parent="Cadera/Columna/Pecho/HombroDerecho"]
+rotation = Vector3(0.25, 0, 0.28)
+
+[node name="MallaBrazoDer" type="MeshInstance3D" parent="Cadera/Columna/Pecho/HombroDerecho/BrazoDerecho"]
+
+[node name="CodoDerecho" type="Node3D" parent="Cadera/Columna/Pecho/HombroDerecho/BrazoDerecho"]
+position = Vector3(0, -0.22, 0)
+rotation = Vector3(1, 0, -0.2)
+
+[node name="MallaAntebrazoDer" type="MeshInstance3D" parent="Cadera/Columna/Pecho/HombroDerecho/BrazoDerecho/CodoDerecho"]
+
+[node name="ManoDerecha" type="Node3D" parent="Cadera/Columna/Pecho/HombroDerecho/BrazoDerecho/CodoDerecho"]
+position = Vector3(0, -0.2, 0)
+
+[node name="AnclajePinza" type="Node3D" parent="Cadera/Columna/Pecho/HombroDerecho/BrazoDerecho/CodoDerecho/ManoDerecha"]
+position = Vector3(0, -0.025, 0.018)
+rotation = Vector3(-1.25, 0, -0.08)
+
+[node name="MusloIzquierdo" type="Node3D" parent="Cadera"]
+position = Vector3(-0.18, -0.03, 0)
+
+[node name="MallaMusloIzq" type="MeshInstance3D" parent="Cadera/MusloIzquierdo"]
+
+[node name="RodillaIzquierda" type="Node3D" parent="Cadera/MusloIzquierdo"]
+position = Vector3(0, -0.17, 0)
+
+[node name="MallaPiernaIzq" type="MeshInstance3D" parent="Cadera/MusloIzquierdo/RodillaIzquierda"]
+
+[node name="PieIzquierdo" type="Node3D" parent="Cadera/MusloIzquierdo/RodillaIzquierda"]
+position = Vector3(0, -0.16, 0)
+
+[node name="MallaPieIzq" type="MeshInstance3D" parent="Cadera/MusloIzquierdo/RodillaIzquierda/PieIzquierdo"]
+
+[node name="MusloDerecho" type="Node3D" parent="Cadera"]
+position = Vector3(0.18, -0.03, 0)
+
+[node name="MallaMusloDer" type="MeshInstance3D" parent="Cadera/MusloDerecho"]
+
+[node name="RodillaDerecha" type="Node3D" parent="Cadera/MusloDerecho"]
+position = Vector3(0, -0.17, 0)
+
+[node name="MallaPiernaDer" type="MeshInstance3D" parent="Cadera/MusloDerecho/RodillaDerecha"]
+
+[node name="PieDerecho" type="Node3D" parent="Cadera/MusloDerecho/RodillaDerecha"]
+position = Vector3(0, -0.16, 0)
+
+[node name="MallaPieDer" type="MeshInstance3D" parent="Cadera/MusloDerecho/RodillaDerecha/PieDerecho"]
+
+[node name="MochilaVisual" parent="." instance=ExtResource("4")]
+position = Vector3(0, 0.99, 0.3)
+
+[node name="Pinza" type="Node3D" parent="."]
+position = Vector3(0.37, 0.755, -0.285)
+script = ExtResource("3")
+
+[node name="CuerpoPinza" type="MeshInstance3D" parent="Pinza"]
+
+[node name="Gatillo" type="MeshInstance3D" parent="Pinza"]
+position = Vector3(0, 0.018, -0.042)
+
+[node name="MordazaSuperior" type="MeshInstance3D" parent="Pinza"]
+position = Vector3(0, 0.055, -0.77)
+
+[node name="MordazaInferior" type="MeshInstance3D" parent="Pinza"]
+position = Vector3(0, 0.055, -0.77)
+
+[node name="PuntoSujecion" type="Node3D" parent="Pinza"]
+position = Vector3(0, 0.055, -0.92)
+
+[node name="Animador" type="Node" parent="."]
+script = ExtResource("2")

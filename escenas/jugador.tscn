@@ -1,11 +1,10 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/jugador.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/camara_orbital.gd" id="2"]
-[ext_resource type="Script" path="res://scripts/pinza.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/mochila.gd" id="4"]
 [ext_resource type="Resource" path="res://recursos/mochila/mochila_inicial.tres" id="5"]
-[ext_resource type="PackedScene" path="res://escenas/mochila_visual.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://escenas/astronauta.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://escenas/interfaz_juego.tscn" id="7"]
 [ext_resource type="Script" path="res://scripts/creditos.gd" id="8"]
 [ext_resource type="Script" path="res://scripts/interaccion_venta.gd" id="9"]
@@ -13,35 +12,6 @@
 [sub_resource type="CapsuleShape3D" id="forma"]
 radius = 0.4
 height = 1.8
-
-[sub_resource type="StandardMaterial3D" id="mat_traje"]
-albedo_color = Color(0.93, 0.88, 0.78, 1)
-
-[sub_resource type="CapsuleMesh" id="malla"]
-material = SubResource("mat_traje")
-radius = 0.4
-height = 1.8
-
-[sub_resource type="StandardMaterial3D" id="mat_visor"]
-albedo_color = Color(0.12, 0.13, 0.18, 1)
-roughness = 0.2
-
-[sub_resource type="BoxMesh" id="malla_visor"]
-material = SubResource("mat_visor")
-size = Vector3(0.5, 0.3, 0.2)
-
-[sub_resource type="StandardMaterial3D" id="mat_pinza"]
-albedo_color = Color(0.95, 0.48, 0.08, 1)
-metallic = 0.35
-roughness = 0.45
-
-[sub_resource type="BoxMesh" id="malla_mango"]
-material = SubResource("mat_pinza")
-size = Vector3(0.12, 0.12, 0.65)
-
-[sub_resource type="BoxMesh" id="malla_mordaza"]
-material = SubResource("mat_pinza")
-size = Vector3(0.05, 0.1, 0.3)
 
 [sub_resource type="StandardMaterial3D" id="mat_marcador"]
 shading_mode = 0
@@ -66,35 +36,7 @@ script = ExtResource("1")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("forma")
 
-[node name="Cuerpo" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
-mesh = SubResource("malla")
-
-[node name="Visor" type="MeshInstance3D" parent="Cuerpo"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -0.34)
-mesh = SubResource("malla_visor")
-
-[node name="MochilaVisual" parent="Cuerpo" instance=ExtResource("6")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0.44)
-
-[node name="Pinza" type="Node3D" parent="Cuerpo"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.48, -0.05, -0.35)
-script = ExtResource("3")
-
-[node name="Mango" type="MeshInstance3D" parent="Cuerpo/Pinza"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.25)
-mesh = SubResource("malla_mango")
-
-[node name="MordazaIzquierda" type="MeshInstance3D" parent="Cuerpo/Pinza"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.14, 0, -0.68)
-mesh = SubResource("malla_mordaza")
-
-[node name="MordazaDerecha" type="MeshInstance3D" parent="Cuerpo/Pinza"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14, 0, -0.68)
-mesh = SubResource("malla_mordaza")
-
-[node name="PuntoSujecion" type="Node3D" parent="Cuerpo/Pinza"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.7)
+[node name="Cuerpo" parent="." instance=ExtResource("6")]
 
 [node name="Mochila" type="Node" parent="."]
 script = ExtResource("4")
