@@ -411,6 +411,32 @@ theme_override_colors/font_color = Color(0.98, 0.96, 0.93, 1)
 theme_override_font_sizes/font_size = 14
 text = "Vender (+0 créditos)"
 
+[node name="SeparadorGuardar" type="Label" parent="Raiz/AvisoInteraccion/FilaInteraccion"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.75, 0.72, 0.68, 0.85)
+theme_override_font_sizes/font_size = 14
+text = "·"
+
+[node name="TeclaG" type="PanelContainer" parent="Raiz/AvisoInteraccion/FilaInteraccion"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("estilo_tecla")
+
+[node name="LetraG" type="Label" parent="Raiz/AvisoInteraccion/FilaInteraccion/TeclaG"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.98, 0.96, 0.93, 1)
+theme_override_font_sizes/font_size = 13
+text = "G"
+
+[node name="TextoGuardar" type="Label" parent="Raiz/AvisoInteraccion/FilaInteraccion"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.98, 0.96, 0.93, 1)
+theme_override_font_sizes/font_size = 14
+text = "Guardar"
+
 [node name="AyudaControles" type="PanelContainer" parent="Raiz"]
 layout_mode = 1
 anchors_preset = 2
@@ -476,3 +502,52 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(0.9, 0.86, 0.82, 1)
 theme_override_font_sizes/font_size = 12
 text = "Soltar"
+
+[node name="AccionInventario" type="HBoxContainer" parent="Raiz/AyudaControles/FilaAyuda"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="TeclaI" type="PanelContainer" parent="Raiz/AyudaControles/FilaAyuda/AccionInventario"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("estilo_tecla")
+
+[node name="LetraI" type="Label" parent="Raiz/AyudaControles/FilaAyuda/AccionInventario/TeclaI"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.98, 0.96, 0.93, 1)
+theme_override_font_sizes/font_size = 12
+text = "I"
+
+[node name="TextoInventario" type="Label" parent="Raiz/AyudaControles/FilaAyuda/AccionInventario"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.9, 0.86, 0.82, 1)
+theme_override_font_sizes/font_size = 12
+text = "Inventario"
+
+[node name="AccionGuardar" type="HBoxContainer" parent="Raiz/AyudaControles/FilaAyuda"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="TeclaG" type="PanelContainer" parent="Raiz/AyudaControles/FilaAyuda/AccionGuardar"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("estilo_tecla")
+
+[node name="LetraG" type="Label" parent="Raiz/AyudaControles/FilaAyuda/AccionGuardar/TeclaG"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.98, 0.96, 0.93, 1)
+theme_override_font_sizes/font_size = 12
+text = "G"
+
+[node name="TextoGuardar" type="Label" parent="Raiz/AyudaControles/FilaAyuda/AccionGuardar"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.9, 0.86, 0.82, 1)
+theme_override_font_sizes/font_size = 12
+text = "Guardar"

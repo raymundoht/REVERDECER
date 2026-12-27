@@ -30,6 +30,8 @@ var _estilo_barra: StyleBoxFlat = null
 @onready var _aviso_llena: TipoAvisoLlena = $Raiz/AvisoLlena as TipoAvisoLlena
 @onready var _panel_creditos: TipoPanelCreditos = $Raiz/PanelCreditos as TipoPanelCreditos
 @onready var _aviso_interaccion: TipoAvisoInteraccion = $Raiz/AvisoInteraccion as TipoAvisoInteraccion
+@onready var _accion_inventario: Control = $Raiz/AyudaControles/FilaAyuda/AccionInventario
+@onready var _accion_guardar: Control = $Raiz/AyudaControles/FilaAyuda/AccionGuardar
 
 
 func _ready() -> void:
@@ -40,9 +42,7 @@ func _ready() -> void:
 	_aviso_llena.configurar_jugador(get_parent() as Node3D)
 	conectar_mochila(_buscar_nodo(ruta_mochila, "Mochila") as TipoMochila)
 	conectar_creditos(_buscar_nodo(ruta_creditos, "Creditos") as TipoCreditos)
-	conectar_interaccion_venta(
-		_buscar_nodo(ruta_interaccion_venta, "InteraccionVenta") as TipoInteraccionVenta
-	)
+	conectar_interaccion_venta(_buscar_nodo(ruta_interaccion_venta, "InteraccionVenta") as TipoInteraccionVenta)
 
 
 func conectar_mochila(nueva_mochila: TipoMochila) -> void:
@@ -64,65 +64,39 @@ func conectar_creditos(nuevos_creditos: TipoCreditos) -> void:
 
 
 func conectar_interaccion_venta(nueva_interaccion: TipoInteraccionVenta) -> void:
+	var enlaces: Array = [
+		["punto_activo_cambiado", _al_cambiar_punto],
+		["venta_realizada", _al_vender],
+		["venta_sin_objetos", _al_vender_vacio],
+		["guardado_realizado", _al_guardar],
+		["guardado_sin_objetos", _al_guardar_vacio],
+	]
 	if _interaccion_venta != null:
-		if _interaccion_venta.punto_activo_cambiado.is_connected(_al_cambiar_punto):
-			_interaccion_venta.punto_activo_cambiado.disconnect(_al_cambiar_punto)
-		if _interaccion_venta.venta_realizada.is_connected(_al_vender):
-			_interaccion_venta.venta_realizada.disconnect(_al_vender)
-		if _interaccion_venta.venta_sin_objetos.is_connected(_al_vender_vacio):
-			_interaccion_venta.venta_sin_objetos.disconnect(_al_vender_vacio)
+		for par: Array in enlaces:
+			if _interaccion_venta.is_connected(par[0] as String, par[1] as Callable):
+				_interaccion_venta.disconnect(par[0] as String, par[1] as Callable)
 	_interaccion_venta = nueva_interaccion
 	if _interaccion_venta != null:
-		_interaccion_venta.punto_activo_cambiado.connect(_al_cambiar_punto)
-		_interaccion_venta.venta_realizada.connect(_al_vender)
-		_interaccion_venta.venta_sin_objetos.connect(_al_vender_vacio)
-		_aviso_interaccion.establecer_punto_activo(_interaccion_venta.punto_activo())
+		for par: Array in enlaces:
+			_interaccion_venta.connect(par[0] as String, par[1] as Callable)
+		_al_cambiar_punto(_interaccion_venta.punto_activo())
 	else:
-		_aviso_interaccion.establecer_punto_activo(null)
+		_al_cambiar_punto(null)
 
 
-func texto_contador() -> String:
-	return _contador.text
-
-
-func aviso_llena_visible() -> bool:
-	return _aviso_llena.visible
-
-
-func texto_aviso_llena() -> String:
-	return _aviso_llena.texto_aviso()
-
-
-func indicador_nave_visible() -> bool:
-	return _aviso_llena.indicador_visible()
-
-
-func texto_indicador_nave() -> String:
-	return _aviso_llena.texto_indicador()
-
-
-func texto_creditos() -> String:
-	return _panel_creditos.texto_saldo()
-
-
-func aviso_venta_visible() -> bool:
-	return _panel_creditos.aviso_visible()
-
-
-func texto_aviso_venta() -> String:
-	return _panel_creditos.texto_aviso()
-
-
-func aviso_interaccion_visible() -> bool:
-	return _aviso_interaccion.visible
-
-
-func texto_interaccion() -> String:
-	return _aviso_interaccion.texto_actual()
-
-
-func total_interaccion_mostrado() -> int:
-	return _aviso_interaccion.total_mostrado()
+func texto_contador() -> String: return _contador.text
+func aviso_llena_visible() -> bool: return _aviso_llena.visible
+func texto_aviso_llena() -> String: return _aviso_llena.texto_aviso()
+func indicador_nave_visible() -> bool: return _aviso_llena.indicador_visible()
+func texto_indicador_nave() -> String: return _aviso_llena.texto_indicador()
+func texto_creditos() -> String: return _panel_creditos.texto_saldo()
+func aviso_venta_visible() -> bool: return _panel_creditos.aviso_visible()
+func texto_aviso_venta() -> String: return _panel_creditos.texto_aviso()
+func aviso_interaccion_visible() -> bool: return _aviso_interaccion.visible
+func texto_interaccion() -> String: return _aviso_interaccion.texto_actual()
+func total_interaccion_mostrado() -> int: return _aviso_interaccion.total_mostrado()
+func ayuda_inventario_visible() -> bool: return _accion_inventario != null and _accion_inventario.visible
+func ayuda_guardar_visible() -> bool: return _accion_guardar != null and _accion_guardar.visible
 
 
 func _actualizar_datos() -> void:
@@ -158,6 +132,8 @@ func _mostrar_aviso_llena() -> void:
 
 func _al_cambiar_punto(punto: Node3D) -> void:
 	_aviso_interaccion.establecer_punto_activo(punto as TipoPuntoVenta)
+	if _accion_guardar != null:
+		_accion_guardar.visible = punto != null
 
 
 func _al_vender(creditos_recibidos: int, _cantidad: int, _por_material: Dictionary) -> void:
@@ -166,6 +142,14 @@ func _al_vender(creditos_recibidos: int, _cantidad: int, _por_material: Dictiona
 
 func _al_vender_vacio() -> void:
 	_panel_creditos.mostrar_sin_objetos()
+
+
+func _al_guardar(cantidad_guardada: int, _por_material: Dictionary) -> void:
+	_panel_creditos.mostrar_guardado(cantidad_guardada)
+
+
+func _al_guardar_vacio() -> void:
+	_panel_creditos.mostrar_sin_guardar()
 
 
 func _buscar_nodo(ruta: NodePath, nombre_respaldo: String) -> Node:

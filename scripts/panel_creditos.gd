@@ -60,6 +60,17 @@ func mostrar_sin_objetos() -> void:
 	_mostrar_mensaje("No hay nada que vender")
 
 
+func mostrar_guardado(cantidad: int) -> void:
+	if cantidad <= 0:
+		return
+	var sufijo: String = "guardado" if cantidad == 1 else "guardados"
+	_mostrar_mensaje("+%d %s en la nave" % [cantidad, sufijo])
+
+
+func mostrar_sin_guardar() -> void:
+	_mostrar_mensaje("No hay nada que guardar")
+
+
 func texto_saldo() -> String:
 	return _valor.text
 

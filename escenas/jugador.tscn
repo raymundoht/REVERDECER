@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/jugador.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/camara_orbital.gd" id="2"]
@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://escenas/interfaz_juego.tscn" id="7"]
 [ext_resource type="Script" path="res://scripts/creditos.gd" id="8"]
 [ext_resource type="Script" path="res://scripts/interaccion_venta.gd" id="9"]
+[ext_resource type="PackedScene" path="res://escenas/ventana_inventario.tscn" id="10"]
 
 [sub_resource type="CapsuleShape3D" id="forma"]
 radius = 0.4
@@ -49,6 +50,8 @@ script = ExtResource("8")
 script = ExtResource("9")
 
 [node name="InterfazJuego" parent="." instance=ExtResource("7")]
+
+[node name="VentanaInventario" parent="." instance=ExtResource("10")]
 
 [node name="MarcadorJugador" type="MeshInstance3D" parent="."]
 visible = false

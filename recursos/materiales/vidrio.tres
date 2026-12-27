@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DatosMaterial" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/datos_material.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"vidrio"
+nombre = "Vidrio"
+color = Color(0.36, 0.76, 0.68, 1)
+procesado_en = "Arena de vidrio"
+descripcion = "Filtros de agua, paneles solares y ventanas de la nave."
+tipo_residuo = 1
+orden = 2

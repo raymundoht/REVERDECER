@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1")
 nombre = "Bidon con asa"
+nombre_visible = "Bidón con asa"
 material = 2
 escena = ExtResource("2")
 altura_apoyo = 0.195

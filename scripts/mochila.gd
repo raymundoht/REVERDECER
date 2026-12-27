@@ -54,6 +54,16 @@ func obtener_ids() -> Array[int]:
 	return _ids.duplicate()
 
 
+func id_en(indice: int) -> int:
+	if indice < 0 or indice >= _ids.size():
+		return -1
+	return _ids[indice]
+
+
+func indice_de(id: int) -> int:
+	return _ids.find(id)
+
+
 func conteo_por_material() -> Dictionary:
 	var conteo: Dictionary = {
 		TipoDatosResiduo.TipoMaterial.METAL: 0,
@@ -99,6 +109,35 @@ func sacar_ultimo() -> int:
 	var id: int = _ids.pop_back() as int
 	cambiada.emit()
 	return id
+
+
+func sacar_id(id: int) -> int:
+	var indice: int = _ids.find(id)
+	if indice < 0:
+		return -1
+	_ids.remove_at(indice)
+	cambiada.emit()
+	return id
+
+
+func sacar_en(indice: int) -> int:
+	if indice < 0 or indice >= _ids.size():
+		return -1
+	var id: int = _ids[indice]
+	_ids.remove_at(indice)
+	cambiada.emit()
+	return id
+
+
+func insertar_en(indice: int, id: int) -> bool:
+	if id < 0 or _ids.has(id) or esta_llena():
+		return false
+	var pos: int = clampi(indice, 0, _ids.size())
+	_ids.insert(pos, id)
+	cambiada.emit()
+	if esta_llena():
+		llena.emit()
+	return true
 
 
 func vaciar() -> Array[int]:

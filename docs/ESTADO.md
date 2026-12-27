@@ -30,7 +30,7 @@ Actualizado: 2026-12-26. **Aquí se controla todo el proyecto:** cada pedido nue
 - Codex implementa y Gemini analiza imágenes; Gemini también programa cuando Codex agota su límite. Claude da instrucciones, reparte el trabajo y revisa.
 
 ## Siguiente tarea
-1. En curso, a la vez: **1.7** Relieve y **2.3** Inventario.
+1. En curso: **1.7** Relieve.
 2. Después: **1.9** Interior de la nave.
 3. Luego: **2.4** Comprar mejoras.
 
@@ -55,7 +55,7 @@ Cada punto está pensado para una sesión.
 ### 2. Economía y herramientas
 - [x] 2.1 Mochila de 12 objetos y su indicador
 - [x] 2.2 Vender en la nave por créditos
-- [~] 2.3 Inventario: objetos de la mochila uno por uno, no solo el total por material, y almacén de la nave
+- [x] 2.3 Inventario: objetos de la mochila uno por uno, no solo el total por material, y almacén de la nave
 - [ ] 2.4 Comprar en la nave: primeras mejoras (bolsa mayor)
 - [ ] 2.5 Cuatro tiendas repartidas por el planeta para vender y comprar; fabricar llega con 4.2
 - [ ] 2.6 Carrito de 3 separadores, con más capacidad: al agarrarlo recibe lo de la mochila, y la pinza también puede meter objetos

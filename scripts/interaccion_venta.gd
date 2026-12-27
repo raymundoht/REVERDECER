@@ -1,20 +1,25 @@
 class_name InteraccionVenta
 extends Node
-## Detecta el punto de venta cercano al jugador y procesa la tecla F (interactuar).
+## Detecta el punto de reciclaje cercano y procesa F (vender) y G (guardar).
 
 signal punto_activo_cambiado(punto: Node3D)
 signal venta_realizada(creditos_recibidos: int, cantidad_vendida: int, por_material: Dictionary)
 signal venta_sin_objetos
+signal guardado_realizado(cantidad_guardada: int, por_material: Dictionary)
+signal guardado_sin_objetos
 
+const TipoAlmacenNave = preload("res://scripts/almacen_nave.gd")
 const TipoCreditos = preload("res://scripts/creditos.gd")
 const TipoMochila = preload("res://scripts/mochila.gd")
 const TipoPuntoVenta = preload("res://scripts/punto_venta.gd")
 const TipoRegistroReciclaje = preload("res://scripts/registro_reciclaje.gd")
+const TipoRegistroResiduo = preload("res://scripts/registro_residuo.gd")
 
 var _punto_activo: TipoPuntoVenta = null
 var _mochila: TipoMochila = null
 var _creditos: TipoCreditos = null
 var _registro_reciclaje: TipoRegistroReciclaje = null
+var _almacen_nave: TipoAlmacenNave = null
 var _residuos_mundo: Node3D = null
 
 @onready var _jugador: Node3D = get_parent() as Node3D
@@ -30,13 +35,16 @@ func _physics_process(_delta: float) -> void:
 
 
 func _unhandled_input(evento: InputEvent) -> void:
-	if not evento.is_action_pressed("interactuar"):
-		return
-	_actualizar_punto_activo()
-	if _punto_activo == null:
-		return
-	intentar_vender()
-	get_viewport().set_input_as_handled()
+	if evento.is_action_pressed("interactuar"):
+		_actualizar_punto_activo()
+		if _punto_activo != null:
+			intentar_vender()
+			get_viewport().set_input_as_handled()
+	elif evento.is_action_pressed("guardar_material"):
+		_actualizar_punto_activo()
+		if _punto_activo != null:
+			intentar_guardar()
+			get_viewport().set_input_as_handled()
 
 
 func punto_activo() -> TipoPuntoVenta:
@@ -47,11 +55,29 @@ func tiene_punto_activo() -> bool:
 	return _punto_activo != null
 
 
+func almacen_nave() -> TipoAlmacenNave:
+	_buscar_dependencias()
+	return _almacen_nave
+
+
 func total_actual() -> int:
 	_buscar_dependencias()
 	if _punto_activo == null or _mochila == null:
 		return 0
 	return _punto_activo.calcular_valor_mochila(_mochila)
+
+
+func precio_residuo(id: int) -> int:
+	_buscar_dependencias()
+	if _punto_activo != null:
+		return _punto_activo.calcular_valor_residuo(id, _residuos_mundo)
+	if _residuos_mundo == null or id < 0:
+		return 0
+	var registros: Array = _residuos_mundo.call("obtener_registros") as Array
+	if id >= registros.size():
+		return 0
+	var reg: TipoRegistroResiduo = registros[id] as TipoRegistroResiduo
+	return TipoPuntoVenta.PRECIOS_DEFECTO.precio_material(reg.material) if reg != null else 0
 
 
 func actualizar_proximidad() -> void:
@@ -66,17 +92,49 @@ func intentar_vender() -> Dictionary:
 	if _mochila.esta_vacia():
 		venta_sin_objetos.emit()
 		return {"vendido": false, "cantidad": 0, "creditos": 0, "por_material": {}}
-	var resultado: Dictionary = _punto_activo.vender_mochila(
-		_mochila, _creditos, _registro_reciclaje, _residuos_mundo
-	)
+	return _emitir_venta(_punto_activo.vender_mochila(_mochila, _creditos, _registro_reciclaje, _residuos_mundo))
+
+
+func intentar_vender_objeto(id: int) -> Dictionary:
+	_buscar_dependencias()
+	_actualizar_punto_activo()
+	if _punto_activo == null or _mochila == null or _creditos == null:
+		return {"vendido": false, "cantidad": 0, "creditos": 0, "por_material": {}}
+	return _emitir_venta(_punto_activo.vender_objeto(id, _mochila, _creditos, _registro_reciclaje, _residuos_mundo), false)
+
+
+func intentar_guardar() -> Dictionary:
+	_buscar_dependencias()
+	_actualizar_punto_activo()
+	if _punto_activo == null or _mochila == null or _almacen_nave == null:
+		return {"guardado": false, "cantidad": 0, "por_material": {}}
+	if _mochila.esta_vacia():
+		guardado_sin_objetos.emit()
+		return {"guardado": false, "cantidad": 0, "por_material": {}}
+	return _emitir_guardado(_punto_activo.guardar_mochila(_mochila, _almacen_nave, _registro_reciclaje, _residuos_mundo))
+
+
+func intentar_guardar_objeto(id: int) -> Dictionary:
+	_buscar_dependencias()
+	_actualizar_punto_activo()
+	if _punto_activo == null or _mochila == null or _almacen_nave == null:
+		return {"guardado": false, "cantidad": 0, "por_material": {}}
+	return _emitir_guardado(_punto_activo.guardar_objeto(id, _mochila, _almacen_nave, _registro_reciclaje, _residuos_mundo), false)
+
+
+func _emitir_venta(resultado: Dictionary, avisar_vacio: bool = true) -> Dictionary:
 	if resultado.get("vendido", false) as bool:
-		venta_realizada.emit(
-			resultado["creditos"] as int,
-			resultado["cantidad"] as int,
-			resultado["por_material"] as Dictionary
-		)
-	else:
+		venta_realizada.emit(resultado["creditos"] as int, resultado["cantidad"] as int, resultado["por_material"] as Dictionary)
+	elif avisar_vacio:
 		venta_sin_objetos.emit()
+	return resultado
+
+
+func _emitir_guardado(resultado: Dictionary, avisar_vacio: bool = true) -> Dictionary:
+	if resultado.get("guardado", false) as bool:
+		guardado_realizado.emit(resultado["cantidad"] as int, resultado["por_material"] as Dictionary)
+	elif avisar_vacio:
+		guardado_sin_objetos.emit()
 	return resultado
 
 
@@ -113,8 +171,8 @@ func _buscar_dependencias() -> void:
 			_creditos = _jugador.get_node_or_null("Creditos") as TipoCreditos
 	if is_inside_tree():
 		if _registro_reciclaje == null:
-			_registro_reciclaje = get_tree().get_first_node_in_group(
-				"registro_reciclaje"
-			) as TipoRegistroReciclaje
+			_registro_reciclaje = get_tree().get_first_node_in_group("registro_reciclaje") as TipoRegistroReciclaje
+		if _almacen_nave == null:
+			_almacen_nave = get_tree().get_first_node_in_group("almacen_nave") as TipoAlmacenNave
 		if _residuos_mundo == null:
 			_residuos_mundo = get_tree().get_first_node_in_group("residuos_mundo") as Node3D
