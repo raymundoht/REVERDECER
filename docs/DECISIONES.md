@@ -2,6 +2,14 @@
 
 Una entrada por decisión, la más reciente arriba. No se borran: si algo cambia, se añade otra.
 
+## 2026-12-26: Tiendas, relieve, hexágonos y robots que se reparan
+Lo pidió la persona usuaria tras ver la mochila.
+
+- El carrito pasa a ser la segunda herramienta, antes que la aspiradora. Primero se empuja; los cepillos y el motor son una mejora posterior.
+- La clasificación es automática por material.
+- Los robots ya no recorren todo el planeta por su cuenta: se encuentran, se reparan y ayudan cerca del jugador.
+- El relieve se hace antes que las tiendas y los hexágonos porque cambia el suelo donde se apoyan.
+
 ## 2026-12-26: Planeta esférico completo en la primera versión
 Lo pidió la persona usuaria y sustituye a la parcela plana del PDF. También entran la aspiradora, el carrito y 6 robots. La primera versión crece bastante, así que se construye por etapas jugables: planeta, residuos, base, economía y herramientas.
 

@@ -39,12 +39,22 @@ Una antigua colonia convirtió un planeta en basurero y lo abandonó. El jugador
 | Robot | 750 |
 
 ### Herramientas de la primera versión
-Se compran en las estaciones de mejora, junto a la nave.
+Se compran en la nave o en cualquiera de las 4 tiendas.
 
-1. **Pinza:** herramienta principal, desde el inicio. Recoge un objeto a la vez.
-2. **Aspiradora:** aspira varios residuos cercanos.
-3. **Carrito pequeño con cepillos debajo:** el jugador lo conduce y limpia a su paso. Es más rápido que correr.
-4. **Robots:** 6 en todo el planeta. Exploran solos, recogen y regresan a la nave.
+1. **Pinza y mochila de 12:** desde el inicio. Al llenarse la mochila hay que ir a vender.
+2. **Carrito de 3 separadores:** primera gran compra. Un separador por material y más capacidad que la mochila. Al agarrarlo, lo de la mochila pasa solo a su separador; con la pinza también se puede meter directamente.
+3. **Aspiradora:** aspira varios residuos cercanos.
+4. **Cepillos y motor para el carrito:** se conduce, limpia a su paso y es más rápido que correr.
+5. **Robots:** no se compran, se encuentran averiados (ver abajo).
+
+**Clasificación:** automática según el material, sin castigo por equivocarse.
+
+### Robots ayudantes
+- Hay 6 averiados repartidos por el planeta. El jugador los encuentra y los lleva a la nave.
+- Se reparan en una **cápsula con temporizador**, pagando créditos.
+- Un robot reparado acompaña al jugador: limpia dentro de su misma área y no se va lejos.
+- Su batería se gasta. Con poca carga regresa solo a la cápsula y sale un aviso. Recargarlo cuesta créditos: el jugador va, paga y espera el temporizador.
+- La recarga debe costar bastante menos de lo que el robot ayuda a ganar.
 
 Velocidades de prueba: caminar 5 m/s, correr 8 m/s, carrito 14 m/s.
 
@@ -56,7 +66,10 @@ El primer mapa es un **planeta esférico pequeño** que se recorre completo a pi
 - **Tamaño:** dar la vuelta en línea recta lleva unos 7.5 minutos caminando a 5 m/s. Son 2250 m de circunferencia y 358 m de radio.
 - **Zoom:** la rueda del ratón aleja la cámara hasta ver el planeta entero.
 - **Residuos:** repartidos por toda la superficie.
-- **Base:** la nave espacial en la que llega el jugador. Ahí se vende, se mejora y regresan los robots.
+- **Base:** la nave espacial en la que llega el jugador. Ahí se vende, se compra y se reparan los robots.
+- **Tiendas:** otras 4 repartidas por el planeta, lejos entre sí y de la nave. Permiten vender y comprar igual que en ella.
+- **Relieve:** montañas, valles y desniveles que inviten a explorar. El suelo es llano alrededor de la nave y de las tiendas. Todo el planeta se puede recorrer sin quedar atrapado.
+- **Zonas hexagonales:** el suelo se divide en hexágonos marcados de forma muy sutil. Una esfera obliga a que 12 sean pentágonos.
 - **Futuro:** nuevos mapas, cada vez más grandes. El radio debe ser un dato configurable.
 
 Regiones previstas por el PDF, que pasan a ser zonas de este planeta o de los siguientes:
@@ -66,6 +79,8 @@ Regiones previstas por el PDF, que pasan a ser zonas de este planeta o de los si
 3. **Lago contaminado:** retirar flotantes, recuperar filtros y devolver la transparencia al agua.
 4. **Bosque sepultado:** liberar suelo y semillas; recuperar árboles y fauna.
 5. **Colonia abandonada:** desmontar maquinaria, conectar estaciones y culminar la misión.
+
+**Limpieza por zonas:** en pantalla se ve el porcentaje del hexágono en el que está el jugador y el del planeta entero. Si queda poco, se avisa de cuántos objetos faltan y hacia dónde. Al llegar al 100 %, sale un aviso y el hexágono queda marcado como limpio, también desde lejos.
 
 **Restauración:** el porcentaje sale de residuos retirados y objetivos ambientales completados. Estados de referencia: 0 %, 50 % y 100 %.
 
@@ -79,7 +94,7 @@ Regiones previstas por el PDF, que pasan a ser zonas de este planeta o de los si
 - **Interfaz discreta:** capacidad de mochila, créditos y progreso de zona.
 
 ## 6. Alcance del MVP
-**Incluye:** 1 planeta pequeño, 3 materiales, la nave como base, estaciones de mejora, mochila, pinza, aspiradora, carrito, 6 robots, guardado y transición visual al limpiar.
+**Incluye:** 1 planeta pequeño, 3 materiales, la nave como base, 4 tiendas, relieve, zonas hexagonales, mochila, pinza, aspiradora, carrito, 6 robots, guardado y transición visual al limpiar.
 
 **Se deja para después:** multijugador, más planetas, otros vehículos, físicas avanzadas, clima y robots en gran número.
 
@@ -90,7 +105,6 @@ La portada y el repositorio usan **Reverdecer**; la última página elige provis
 
 ## 8. Sin definir en el PDF
 - Controles concretos y soporte para mando.
-- Precio y orden de las herramientas nuevas. El imán queda sin fecha.
-- Mecánica exacta de clasificación y consecuencia de equivocarse.
+- Precio de las herramientas, la reparación y la recarga. El imán queda sin fecha.
 - Cantidad final de residuos en el planeta.
 - Sistemas operativos de PC, idiomas, precio y fecha de salida.
