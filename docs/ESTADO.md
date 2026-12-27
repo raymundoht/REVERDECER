@@ -30,11 +30,15 @@ Actualizado: 2026-12-26. **Aquí se controla todo el proyecto:** cada pedido nue
 - Se usan varios agentes a la vez cuando ahorra tiempo.
 - Claude dice qué no le convence de cada resultado y lo anota como mejora.
 - Una idea nueva se anota y no interrumpe la tarea en curso, salvo que se pida.
-- Codex implementa y Gemini analiza imágenes; Gemini también programa cuando Codex agota su límite. Claude da instrucciones, reparte el trabajo y revisa.
+- El trabajo se reparte como en un departamento, cada agente con una tarea y en su propia copia, sin tocar los mismos archivos (máximo 4 a la vez por la memoria de la Mac):
+  - **Claude:** jefe. Reparte, da instrucciones, revisa, prueba el juego, une y sube.
+  - **Codex:** programador principal; las tareas grandes.
+  - **Gemini:** lo visual, comparando con las imágenes; sustituye a Codex sin cuota.
+  - **Nemotron (NVIDIA):** programación que no necesita ver imágenes, y apoyo cuando faltan los otros dos.
 
 ## Siguiente tarea
-1. En curso, a la vez: **1.9** Interior de la nave, **1.10** Formaciones del terreno y **1.11** Objetos que ruedan.
-2. Luego: **1.12** Suelo y basura, **1.13** Cielo y **2.4** Comprar mejoras.
+1. En curso, a la vez: **1.9** Interior de la nave, **1.10** Formaciones del terreno, **1.11** Objetos que ruedan y **1.13** Cielo.
+2. Luego: **1.12** Suelo y basura y **2.4** Comprar mejoras.
 
 ## Etapas de la primera versión
 Cada punto está pensado para una sesión.
@@ -58,7 +62,7 @@ Cada punto está pensado para una sesión.
 - [ ] 1.12 Suelo y basura (después de 1.10). La luz y la niebla se quedan como están
   - Suelo sucio: tierra naranja con manchas ocres, rojizas y moradas, piedritas, grietas y arbustos de coral
   - Basura: unos 12 basureros enormes que se noten de lejos y poca basura suelta entre ellos; siguen siendo 6000 objetos y todos se pueden recoger. Alguno queda cerca de la nave para empezar
-- [ ] 1.13 Cielo: desde el suelo se ven otros planetas, uno con anillos, sobre el cielo violeta actual. Al alejar el zoom, el cielo pasa poco a poco a espacio oscuro lleno de estrellas, con el planeta completo en medio
+- [~] 1.13 Cielo: desde el suelo se ven otros planetas, uno con anillos, sobre el cielo violeta actual. Al alejar el zoom, el cielo pasa poco a poco a espacio oscuro lleno de estrellas, con el planeta completo en medio
 
 ### 2. Economía y herramientas
 - [x] 2.1 Mochila de 12 objetos y su indicador
@@ -99,7 +103,6 @@ Diseño en `docs/MATERIALES.md`.
 
 ### Después
 - Segundo planeta: algo mayor, con los mismos materiales, otros colores y herramientas nuevas.
-- Modelos de IA de respaldo (NVIDIA u otros) por si se agotan Codex y Gemini. NVIDIA respondió a una prueba.
 
 ## Problemas abiertos
 Ninguno.
