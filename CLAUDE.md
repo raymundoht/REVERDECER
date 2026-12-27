@@ -30,6 +30,6 @@ Simulador 3D de limpieza, reciclaje y automatización para PC. Un astronauta res
 3. Cuando está bien, se actualiza `docs/ESTADO.md` (y `docs/DECISIONES.md` si hubo una decisión), y se hace commit y push a `main`.
 4. Después se pasa a la siguiente tarea.
 
-**Cada pedido se anota siempre.** Todo lo que pida la persona usuaria se escribe en `docs/PEDIDOS.md` el mismo día y antes de programarlo; además, el detalle en `docs/DISENO.md` o `docs/MATERIALES.md` y la tarea en `docs/ESTADO.md`, en el orden que corresponda. Al terminar una tarea se actualiza su estado en los dos archivos.
+**`docs/ESTADO.md` controla todo el proyecto.** Cada pedido de la persona usuaria se anota ahí antes de programarlo, con todos sus detalles y en el orden que corresponda. Al empezar o terminar una tarea se actualiza ahí su estado. No se crean otros archivos de seguimiento: `DISENO.md`, `MATERIALES.md` y `ESTILO.md` solo amplían cómo es cada cosa.
 Una idea nueva no interrumpe la tarea en curso: se anota y se sigue, salvo que la persona pida otra cosa.
 Gemini sustituye a Codex cuando agota su límite. Ninguno de los dos hace commit ni push.

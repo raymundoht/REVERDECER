@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Actualizado: 2026-12-26. Mantener este archivo corto: lo terminado se resume en una línea.
+Actualizado: 2026-12-26. **Aquí se controla todo el proyecto:** cada pedido nuevo se anota en este archivo antes de programarlo. `[x]` hecho y en GitHub, `[~]` en curso, `[ ]` pendiente.
 
 ## Ahora
 **Tareas 1.6, 1.8, 2.1 y 2.2 terminadas.** El jugador llega junto a su nave, recoge con E, guarda hasta 12 objetos en la mochila y suelta el último con Q. Hay 6000 residuos repartidos por el planeta. En la recicladora de la nave vende todo con F y gana créditos. Todavía no hay nada que comprar.
@@ -24,12 +24,15 @@ Actualizado: 2026-12-26. Mantener este archivo corto: lo terminado se resume en 
 - `docs/ESTILO.md`: medidas, colores y materiales de todas las láminas. Usarla en lugar de abrir las imágenes.
 
 ## Cómo se trabaja
-`docs/PEDIDOS.md` reúne todo lo pedido y su estado.
-
-Codex implementa y Gemini analiza imágenes; Gemini también programa cuando Codex agota su límite. Claude da instrucciones, reparte el trabajo y revisa.
+- Solo se sube a GitHub lo revisado y correcto.
+- Se usan varios agentes a la vez cuando ahorra tiempo.
+- Una idea nueva se anota y no interrumpe la tarea en curso, salvo que se pida.
+- Codex implementa y Gemini analiza imágenes; Gemini también programa cuando Codex agota su límite. Claude da instrucciones, reparte el trabajo y revisa.
 
 ## Siguiente tarea
-En paralelo: **1.7** Relieve y **2.3** Inventario.
+1. En curso, a la vez: **1.7** Relieve y **2.3** Inventario.
+2. Después: **1.9** Interior de la nave.
+3. Luego: **2.4** Comprar mejoras.
 
 ## Etapas de la primera versión
 Cada punto está pensado para una sesión.
@@ -45,34 +48,34 @@ Cada punto está pensado para una sesión.
 - [x] 1.4 Planeta redondo, gravedad hacia el centro y zoom hasta verlo entero
 - [x] 1.5 Residuos por todo el planeta, agrupados por sectores
 - [x] 1.6 Nave espacial como base y punto de llegada
-- [ ] 1.7 Relieve: montañas, valles y desniveles, llano junto a la nave y las tiendas
-- [x] 1.8 Astronauta parecido al de las láminas, con animación (formas básicas; el modelo final llega en 6.3)
+- [~] 1.7 Relieve: montañas, valles y desniveles para explorar mejor; llano junto a la nave y las tiendas. Funciona; se corrige la forma, que parecía de lomas
+- [x] 1.8 Astronauta parecido al de las láminas, con animación (formas básicas; se sigue puliendo con el modelo final en 6.3)
 - [ ] 1.9 Interior de la nave: puertas automáticas, puesto de venta dentro y lugares para los demás (después de 1.7 y 2.3)
 
 ### 2. Economía y herramientas
 - [x] 2.1 Mochila de 12 objetos y su indicador
 - [x] 2.2 Vender en la nave por créditos
-- [ ] 2.3 Inventario: objetos de la mochila uno por uno y almacén de la nave
+- [~] 2.3 Inventario: objetos de la mochila uno por uno, no solo el total por material, y almacén de la nave
 - [ ] 2.4 Comprar en la nave: primeras mejoras (bolsa mayor)
-- [ ] 2.5 Cuatro tiendas repartidas por el planeta
-- [ ] 2.6 Carrito de 3 separadores que recibe lo de la mochila
+- [ ] 2.5 Cuatro tiendas repartidas por el planeta para vender y comprar; fabricar llega con 4.2
+- [ ] 2.6 Carrito de 3 separadores, con más capacidad: al agarrarlo recibe lo de la mochila, y la pinza también puede meter objetos
 - [ ] 2.7 Correr y aspiradora
-- [ ] 2.8 Cepillos y motor para el carrito
-- [ ] 2.9 Robots averiados: encontrarlos, llevarlos y repararlos en la cápsula con temporizador, dentro de la nave
-- [ ] 2.10 Robots ayudantes cerca del jugador, con batería, aviso y recarga pagada en la nave o en los centros de carga de las tiendas
+- [ ] 2.8 Cepillos y motor para el carrito: limpia a su paso y va más rápido que correr
+- [ ] 2.9 Seis robots averiados: encontrarlos, llevarlos y pagar su reparación en la cápsula con temporizador, dentro de la nave
+- [ ] 2.10 Robots ayudantes que limpian cerca del jugador sin irse lejos, con batería, aviso y recarga pagada en la nave o en los centros de carga de las tiendas
 
 ### 3. Progreso del mundo
-- [ ] 3.1 Zonas hexagonales con porcentaje propio y del planeta (después de 1.7)
+- [ ] 3.1 Zonas hexagonales marcadas de forma sutil, con porcentaje propio y del planeta; quedan marcadas al 100 % (después de 1.7)
 - [ ] 3.2 Avisos: objetos que faltan en la zona y zona completa
 - [ ] 3.3 Transición visual: suelo, vegetación y color
 - [ ] 3.4 Sonidos y efectos
 
 ### 4. Materiales, agua y química
 Diseño en `docs/MATERIALES.md`.
-- [ ] 4.1 Electrónica y residuos orgánicos
+- [ ] 4.1 Más materiales con un uso claro: electrónica y residuos orgánicos
 - [ ] 4.2 Taller en la nave y las tiendas: procesar materiales, fabricar con recetas y mejorar robots y herramientas
-- [ ] 4.3 Agua contaminada en los valles
-- [ ] 4.4 Filtros por etapas y recuperación de lagos
+- [ ] 4.3 Agua contaminada por la basura, en los valles
+- [ ] 4.4 Fabricar filtros por etapas, mejorar la purificación y recuperar lagos
 - [ ] 4.5 Energía solar y electrólisis dentro de la nave: oxígeno e hidrógeno
 
 ### 5. Final del primer nivel
@@ -87,7 +90,8 @@ Diseño en `docs/MATERIALES.md`.
 - [ ] 6.5 Prueba de 15-20 minutos con jugadores, al terminar la etapa 2 y otra vez al final
 
 ### Después
-- Segundo planeta: mayor, con otros colores y herramientas nuevas.
+- Segundo planeta: algo mayor, con los mismos materiales, otros colores y herramientas nuevas.
+- Modelos de IA de respaldo (NVIDIA u otros) por si se agotan Codex y Gemini. NVIDIA respondió a una prueba.
 
 ## Problemas abiertos
 Ninguno.
