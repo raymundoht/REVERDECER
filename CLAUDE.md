@@ -16,7 +16,7 @@ Simulador 3D de limpieza, reciclaje y automatización para PC. Un astronauta res
 
 ## Reglas
 - La persona usuaria empieza de cero: explica en español y sin jerga los pasos que deba hacer en el editor.
-- Solo se construye el MVP hasta cumplir su criterio de avance (`docs/DISENO.md`, sección 6).
+- Se trabaja solo en el primer planeta y en el orden de `docs/ESTADO.md`. Lo marcado como "Después" no se programa todavía.
 - Primero que funcione con cubos y cápsulas; el arte viene después.
 - Precios, capacidades y porcentajes van en archivos de datos (`Resource`), no escritos dentro del código.
 - La basura no usa física individual. Se agrupa por sectores y se reutilizan objetos.
@@ -30,5 +30,6 @@ Simulador 3D de limpieza, reciclaje y automatización para PC. Un astronauta res
 3. Cuando está bien, se actualiza `docs/ESTADO.md` (y `docs/DECISIONES.md` si hubo una decisión), y se hace commit y push a `main`.
 4. Después se pasa a la siguiente tarea.
 
-Si la persona usuaria pide un cambio que requiere tareas nuevas, se añaden a `docs/ESTADO.md` en el orden que corresponda antes de programarlas.
-Codex no hace commit ni push.
+**Cada pedido se anota siempre.** Todo lo que pida la persona usuaria se escribe en `docs/PEDIDOS.md` el mismo día y antes de programarlo; además, el detalle en `docs/DISENO.md` o `docs/MATERIALES.md` y la tarea en `docs/ESTADO.md`, en el orden que corresponda. Al terminar una tarea se actualiza su estado en los dos archivos.
+Una idea nueva no interrumpe la tarea en curso: se anota y se sigue, salvo que la persona pida otra cosa.
+Gemini sustituye a Codex cuando agota su límite. Ninguno de los dos hace commit ni push.

@@ -24,6 +24,8 @@ Actualizado: 2026-12-26. Mantener este archivo corto: lo terminado se resume en 
 - `docs/ESTILO.md`: medidas, colores y materiales de todas las láminas. Usarla en lugar de abrir las imágenes.
 
 ## Cómo se trabaja
+`docs/PEDIDOS.md` reúne todo lo pedido y su estado.
+
 Codex implementa y Gemini analiza imágenes; Gemini también programa cuando Codex agota su límite. Claude da instrucciones, reparte el trabajo y revisa.
 
 ## Siguiente tarea
@@ -68,7 +70,7 @@ Cada punto está pensado para una sesión.
 ### 4. Materiales, agua y química
 Diseño en `docs/MATERIALES.md`.
 - [ ] 4.1 Electrónica y residuos orgánicos
-- [ ] 4.2 Taller: procesar materiales y fabricar con recetas
+- [ ] 4.2 Taller en la nave y las tiendas: procesar materiales, fabricar con recetas y mejorar robots y herramientas
 - [ ] 4.3 Agua contaminada en los valles
 - [ ] 4.4 Filtros por etapas y recuperación de lagos
 - [ ] 4.5 Energía solar y electrólisis dentro de la nave: oxígeno e hidrógeno

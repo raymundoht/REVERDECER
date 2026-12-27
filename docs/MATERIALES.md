@@ -36,7 +36,8 @@ Con agua limpia y energía solar, una máquina de electrólisis separa el agua: 
 ## Inventario
 - **Mochila:** cada objeto con su nombre, imagen y material, además del total por material.
 - **Almacén de la nave:** materiales guardados y procesados, agua, oxígeno e hidrógeno.
-- **Taller:** recetas con lo que se tiene y lo que falta.
+- **Taller:** recetas con lo que se tiene y lo que falta. Está en la nave y en las tiendas.
+- **Mejoras con materiales:** el metal mejora robots (batería, capacidad, velocidad) y herramientas (alcance, capacidad); el plástico y la electrónica completan las recetas.
 
 ## Reparar la nave
 
