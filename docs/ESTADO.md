@@ -3,7 +3,23 @@
 Actualizado: 2026-12-27. **Aquí se controla todo el proyecto:** cada pedido nuevo se anota en este archivo antes de programarlo. `[x]` hecho y en GitHub, `[~]` en curso, `[ ]` pendiente.
 
 ## Ahora
-**Tareas 1.6 a 1.8 y 2.1 a 2.3 terminadas.** El jugador llega junto a su nave, recoge con E, guarda hasta 12 objetos en la mochila y suelta el último con Q. Hay 6000 residuos repartidos por un planeta con montañas, mesetas y cañones. En la recicladora de la nave vende todo con F o lo guarda en la nave con G. Con I abre el inventario: ve cada objeto, para qué sirve, y puede soltarlo, guardarlo o venderlo por separado. Todavía no hay nada que comprar.
+**Avance: 15 de 43 tareas terminadas.**
+
+### Qué se puede hacer ya en el juego
+- Caminar por un planeta redondo con montañas, cañones, rocas, riscos y 10 arcos que se cruzan por debajo.
+- Ver un cielo con planetas y, al alejar el zoom, el espacio con estrellas.
+- Recoger residuos con E, soltarlos con Q y llevar hasta 12 en la mochila. Hay 6000.
+- Vender en la nave con F, guardar con G y abrir el inventario con I. Todavía no hay nada que comprar.
+
+### En qué se está trabajando
+| Tarea | Quién | Qué falta |
+|---|---|---|
+| 1.9 Interior de la nave | Gemini | Ya se recorre por dentro. Falta recuperar su forma redondeada, que los letreros no atraviesen paredes, llenar el interior y apartarla del punto de inicio |
+| 1.11 Objetos que ruedan | Gemini | Ya caen y ruedan. Falta que no pasen de 12 m cuesta abajo |
+| 1.12 Suelo y basura | Gemini | En proceso: suelo con manchas y grietas, 12 basureros y basura bien repartida |
+| 1.14 Rocas por todo el planeta | Gemini | En proceso: rocas medianas y grandes también en el llano |
+
+### Archivos principales
 
 - `escenas/principal.tscn`: escena que se ejecuta, con planeta, luz y cielo que siguen la vertical local, y `ResiduosMundo` (sin parcela).
 - `shaders/cielo_planetario.gdshader`, `scripts/datos_cielo.gd` y `recursos/cielo/`: cielo violeta con 6 planetas y paso a espacio con estrellas al alejar el zoom.
@@ -43,17 +59,11 @@ Actualizado: 2026-12-27. **Aquí se controla todo el proyecto:** cada pedido nue
 2. Luego: **1.15** Río y lagos y **2.4** Comprar mejoras.
 
 ### Ramas de las tareas en curso
-Reanudadas el 2026-12-27 a las 11:23 a. m. Esto sirve para retomarlas si se vuelven a detener.
-
-| Tarea | Rama (solo en la Mac) | Agente y conversación | Cómo quedó |
-|---|---|---|---|
-| 1.9 Nave | `tarea-nave` | Codex `01a2b629-777a-77f1-8775-d75843054876` | Casi completa; su prueba tenía 3 fallos |
-| 1.11 Objetos que ruedan | `tarea-rodar` | Codex `01a2b62b-a646-7603-941e-ac3c055547b5` | Reordenando el código; aún no compila la prueba |
-
-- Encargos, herramientas de prueba e imágenes de apoyo: carpeta `.trabajo/` (solo en la Mac, oculta). Encargos: `comun.md` y `e_nave.md`, `e_rodar.md`, `e_rocas.md`, `e_cielo2.md`. Pruebas en paralelo: `pt.sh`. Sus rutas apuntan a la carpeta temporal anterior: hay que cambiarlas.
+Solo existen en la Mac: `tarea-nave`, `tarea-rodar`, `tarea-suelo` y `tarea-piedras`. Se suben a `main` cuando están revisadas.
+- Encargos, herramientas de prueba e imágenes de apoyo: carpeta `.trabajo/` (solo en la Mac, oculta). Encargos: `comun.md`, `e_nave2.md`, `e_rodar2.md`, `e_suelo.md` y `e_piedras.md`. Pruebas en paralelo: `pt.sh`. Sus rutas apuntan a la carpeta temporal anterior: hay que cambiarlas.
 - Si las copias de trabajo ya no existen: `git worktree prune`, `git worktree add <carpeta> tarea-X`, copiar `.trabajo/ref/X` como `ref_temporal/` e importar con `godot --headless --path . --import`.
-- Reanudar a cada agente en su conversación, dentro de su copia. Si la conversación no abre, empezar otra con su encargo y pedirle que siga desde lo guardado.
-- Al unir: quitar `ref_temporal/`, probar todo junto y borrar este apartado cuando las cuatro estén subidas.
+- Para reanudar un agente: dentro de su copia, darle su encargo y pedirle que siga desde lo que ya hay.
+- Al unir: quitar `ref_temporal/`, probar todo junto y borrar este apartado cuando no quede ninguna.
 
 ## Etapas de la primera versión
 Cada punto está pensado para una sesión.
