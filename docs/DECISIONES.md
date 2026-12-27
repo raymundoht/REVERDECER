@@ -2,6 +2,13 @@
 
 Una entrada por decisión, la más reciente arriba. No se borran: si algo cambia, se añade otra.
 
+## 2026-12-26: Materiales con propósito, agua y reparación de la nave
+Lo pidió la persona usuaria. Se basa en química real simplificada (`docs/MATERIALES.md`).
+
+- Se añaden electrónica y orgánico a los tres materiales. No más por ahora: cada uno debe tener un uso claro.
+- El oxígeno es una ventaja para correr más, no una amenaza, porque el juego no tiene presión de tiempo.
+- Todo llega después del ciclo básico de vender y mejorar, para poder probar pronto si el juego divierte.
+
 ## 2026-12-26: Tiendas, relieve, hexágonos y robots que se reparan
 Lo pidió la persona usuaria tras ver la mochila.
 
@@ -23,7 +30,7 @@ Es el nombre del repositorio. El definitivo queda pendiente.
 Es más ligero para el M1 con 8 GB. Se revisará al trabajar el aspecto visual; Forward+ ofrece más efectos.
 
 ## 2026-12-26: Blender para los modelos
-Lo recomienda el PDF y es gratuito. No hace falta hasta la tarea 4.3: el prototipo usa formas básicas.
+Lo recomienda el PDF y es gratuito. No hace falta hasta la tarea 6.3: el prototipo usa formas básicas.
 
 ## 2026-12-26: Godot 4.8 con GDScript
 - Lo recomienda el PDF; es gratuito y funciona en Mac con chip M1.

@@ -24,7 +24,7 @@ Actualizado: 2026-12-26. Mantener este archivo corto: lo terminado se resume en 
 Codex implementa y Gemini analiza imágenes; Gemini también programa cuando Codex agota su límite. Claude da instrucciones, reparte el trabajo y revisa.
 
 ## Siguiente tarea
-**1.7** Relieve del planeta. En paralelo, **2.2** Vender en la nave por créditos.
+En paralelo: **1.7** Relieve, **1.8** Astronauta y **2.2** Vender en la nave.
 
 ## Etapas de la primera versión
 Cada punto está pensado para una sesión.
@@ -41,17 +41,19 @@ Cada punto está pensado para una sesión.
 - [x] 1.5 Residuos por todo el planeta, agrupados por sectores
 - [x] 1.6 Nave espacial como base y punto de llegada
 - [ ] 1.7 Relieve: montañas, valles y desniveles, llano junto a la nave y las tiendas
+- [ ] 1.8 Astronauta parecido al de las láminas, con animación (formas básicas; el modelo final llega en 6.3)
 
 ### 2. Economía y herramientas
 - [x] 2.1 Mochila de 12 objetos y su indicador
 - [ ] 2.2 Vender en la nave por créditos
-- [ ] 2.3 Comprar en la nave: primeras mejoras (bolsa mayor)
-- [ ] 2.4 Cuatro tiendas repartidas por el planeta
-- [ ] 2.5 Carrito de 3 separadores que recibe lo de la mochila
-- [ ] 2.6 Correr y aspiradora
-- [ ] 2.7 Cepillos y motor para el carrito
-- [ ] 2.8 Robots averiados: encontrarlos, llevarlos y repararlos en la cápsula con temporizador
-- [ ] 2.9 Robots ayudantes cerca del jugador, con batería, aviso y recarga pagada
+- [ ] 2.3 Inventario: objetos de la mochila uno por uno y almacén de la nave
+- [ ] 2.4 Comprar en la nave: primeras mejoras (bolsa mayor)
+- [ ] 2.5 Cuatro tiendas repartidas por el planeta
+- [ ] 2.6 Carrito de 3 separadores que recibe lo de la mochila
+- [ ] 2.7 Correr y aspiradora
+- [ ] 2.8 Cepillos y motor para el carrito
+- [ ] 2.9 Robots averiados: encontrarlos, llevarlos y repararlos en la cápsula con temporizador
+- [ ] 2.10 Robots ayudantes cerca del jugador, con batería, aviso y recarga pagada
 
 ### 3. Progreso del mundo
 - [ ] 3.1 Zonas hexagonales con porcentaje propio y del planeta (después de 1.7)
@@ -59,12 +61,27 @@ Cada punto está pensado para una sesión.
 - [ ] 3.3 Transición visual: suelo, vegetación y color
 - [ ] 3.4 Sonidos y efectos
 
-### 4. Pulido y prueba
-- [ ] 4.1 Guardar y cargar
-- [ ] 4.2 Interfaz y menú
-- [ ] 4.3 Modelos de Blender en lugar de formas básicas
-- [ ] 4.4 Rendimiento y exportación para PC
-- [ ] 4.5 Prueba de 15-20 minutos con jugadores
+### 4. Materiales, agua y química
+Diseño en `docs/MATERIALES.md`.
+- [ ] 4.1 Electrónica y residuos orgánicos
+- [ ] 4.2 Taller: procesar materiales y fabricar con recetas
+- [ ] 4.3 Agua contaminada en los valles
+- [ ] 4.4 Filtros por etapas y recuperación de lagos
+- [ ] 4.5 Energía solar y electrólisis: oxígeno e hidrógeno
+
+### 5. Final del primer nivel
+- [ ] 5.1 Reparar la nave por partes
+- [ ] 5.2 Despegar con el planeta al 100 % y la nave reparada
+
+### 6. Pulido y prueba
+- [ ] 6.1 Guardar y cargar (adelantar cuando la partida dure más de una sesión)
+- [ ] 6.2 Interfaz y menú
+- [ ] 6.3 Modelos de Blender en lugar de formas básicas
+- [ ] 6.4 Rendimiento y exportación para PC
+- [ ] 6.5 Prueba de 15-20 minutos con jugadores, al terminar la etapa 2 y otra vez al final
+
+### Después
+- Segundo planeta: mayor, con otros colores y herramientas nuevas.
 
 ## Problemas abiertos
 Ninguno.

@@ -94,9 +94,13 @@ Regiones previstas por el PDF, que pasan a ser zonas de este planeta o de los si
 - **Interfaz discreta:** capacidad de mochila, créditos y progreso de zona.
 
 ## 6. Alcance del MVP
+El primer nivel completo es más grande que el MVP. Inventario, agua, química y reparación de la nave se detallan en `docs/MATERIALES.md` y se construyen después del ciclo básico de recoger, vender y mejorar.
+
 **Incluye:** 1 planeta pequeño, 3 materiales, la nave como base, 4 tiendas, relieve, zonas hexagonales, mochila, pinza, aspiradora, carrito, 6 robots, guardado y transición visual al limpiar.
 
-**Se deja para después:** multijugador, más planetas, otros vehículos, físicas avanzadas, clima y robots en gran número.
+**Final del primer nivel:** planeta al 100 % y nave reparada. Entonces se abre el segundo planeta.
+
+**Se deja para después:** multijugador, el segundo planeta, otros vehículos, físicas avanzadas, clima y robots en gran número.
 
 **Criterio para avanzar:** en una prueba de 15-20 minutos, el jugador limpia una zona, compra al menos dos mejoras y percibe una transformación visible sin explicaciones constantes.
 
