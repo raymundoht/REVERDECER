@@ -45,6 +45,7 @@ Cada punto está pensado para una sesión.
 - [x] 1.6 Nave espacial como base y punto de llegada
 - [ ] 1.7 Relieve: montañas, valles y desniveles, llano junto a la nave y las tiendas
 - [x] 1.8 Astronauta parecido al de las láminas, con animación (formas básicas; el modelo final llega en 6.3)
+- [ ] 1.9 Interior de la nave: puertas automáticas, puesto de venta dentro y lugares para los demás (después de 1.7 y 2.3)
 
 ### 2. Economía y herramientas
 - [x] 2.1 Mochila de 12 objetos y su indicador
@@ -55,8 +56,8 @@ Cada punto está pensado para una sesión.
 - [ ] 2.6 Carrito de 3 separadores que recibe lo de la mochila
 - [ ] 2.7 Correr y aspiradora
 - [ ] 2.8 Cepillos y motor para el carrito
-- [ ] 2.9 Robots averiados: encontrarlos, llevarlos y repararlos en la cápsula con temporizador
-- [ ] 2.10 Robots ayudantes cerca del jugador, con batería, aviso y recarga pagada
+- [ ] 2.9 Robots averiados: encontrarlos, llevarlos y repararlos en la cápsula con temporizador, dentro de la nave
+- [ ] 2.10 Robots ayudantes cerca del jugador, con batería, aviso y recarga pagada en la nave o en los centros de carga de las tiendas
 
 ### 3. Progreso del mundo
 - [ ] 3.1 Zonas hexagonales con porcentaje propio y del planeta (después de 1.7)
@@ -70,10 +71,10 @@ Diseño en `docs/MATERIALES.md`.
 - [ ] 4.2 Taller: procesar materiales y fabricar con recetas
 - [ ] 4.3 Agua contaminada en los valles
 - [ ] 4.4 Filtros por etapas y recuperación de lagos
-- [ ] 4.5 Energía solar y electrólisis: oxígeno e hidrógeno
+- [ ] 4.5 Energía solar y electrólisis dentro de la nave: oxígeno e hidrógeno
 
 ### 5. Final del primer nivel
-- [ ] 5.1 Reparar la nave por partes
+- [ ] 5.1 Reparar la nave por partes y cargarla de combustible, desde su interior
 - [ ] 5.2 Despegar con el planeta al 100 % y la nave reparada
 
 ### 6. Pulido y prueba

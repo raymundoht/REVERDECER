@@ -53,7 +53,8 @@ Se compran en la nave o en cualquiera de las 4 tiendas.
 - Hay 6 averiados repartidos por el planeta. El jugador los encuentra y los lleva a la nave.
 - Se reparan en una **cápsula con temporizador**, pagando créditos.
 - Un robot reparado acompaña al jugador: limpia dentro de su misma área y no se va lejos.
-- Su batería se gasta. Con poca carga regresa solo a la cápsula y sale un aviso. Recargarlo cuesta créditos: el jugador va, paga y espera el temporizador.
+- Su batería se gasta. Con poca carga va solo a recargarse y sale un aviso. Recargarlo cuesta créditos: el jugador va, paga y espera el temporizador.
+- **Centros de carga:** además de la cápsula de la nave, hay uno en cada tienda. El robot va al más cercano y entra solo. Si quedan lejos al probarlo, se añaden otros por el mapa.
 - La recarga debe costar bastante menos de lo que el robot ayuda a ganar.
 
 Velocidades de prueba: caminar 5 m/s, correr 8 m/s, carrito 14 m/s.
@@ -67,6 +68,7 @@ El primer mapa es un **planeta esférico pequeño** que se recorre completo a pi
 - **Zoom:** la rueda del ratón aleja la cámara hasta ver el planeta entero.
 - **Residuos:** repartidos por toda la superficie.
 - **Base:** la nave espacial en la que llega el jugador. Ahí se vende, se compra y se reparan los robots.
+- **Interior de la nave:** al acercarse, las puertas se abren solas y se entra caminando, sin pantalla de carga. Dentro hay puestos separados: venta, almacén y taller, compras, electrólisis y combustible, reparación de la nave, y cápsula para reparar y recargar robots. Cada puesto aparece cuando llega su tarea; mientras tanto se ve apagado.
 - **Tiendas:** otras 4 repartidas por el planeta, lejos entre sí y de la nave. Permiten vender y comprar igual que en ella.
 - **Relieve:** montañas, valles y desniveles que inviten a explorar. El suelo es llano alrededor de la nave y de las tiendas. Todo el planeta se puede recorrer sin quedar atrapado.
 - **Zonas hexagonales:** el suelo se divide en hexágonos marcados de forma muy sutil. Una esfera obliga a que 12 sean pentágonos.

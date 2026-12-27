@@ -49,7 +49,7 @@ Con agua limpia y energía solar, una máquina de electrólisis separa el agua: 
 | Soporte vital | Filtros y agua limpia |
 | Combustible | Oxígeno e hidrógeno |
 
-Cada parte reparada se nota en la nave.
+Se repara desde un puesto en el interior. Cada parte reparada se nota en la nave.
 
 **Final del nivel:** con el planeta al 100 % y la nave reparada se puede despegar hacia el segundo planeta: algo mayor, con otros colores y herramientas nuevas. No se construye hasta terminar el primero.
 
