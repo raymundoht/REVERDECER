@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DatosCielo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/datos_cielo.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+transicion_inicio = 0.45
+transicion_fin = 0.88
+estrellas_densidad = 1.0
+estrellas_color_calido = Color(1, 0.86, 0.66, 1)
+estrellas_color_blanco = Color(0.96, 0.97, 1, 1)
+estrellas_color_azul = Color(0.56, 0.78, 1, 1)
+planeta_direcciones = Array[Vector3]([Vector3(-0.154, 0.174, -0.973), Vector3(0.118, 0.199, -0.973), Vector3(0.862, 0.335, 0.38), Vector3(-0.84, -0.25, 0.48), Vector3(0.22, -0.88, -0.42), Vector3(-0.18, 0.739, 0.649)])
+planeta_tamanos_grados = Array[float]([9.6, 2.8, 6.6, 11.5, 8.2, 4.8])
+planeta_colores = Array[Color]([Color(0.847, 0.62, 0.816, 1), Color(0.957, 0.871, 0.753, 1), Color(0.53, 0.76, 0.75, 1), Color(0.941, 0.678, 0.518, 1), Color(0.71, 0.62, 0.859, 1), Color(0.922, 0.824, 0.678, 1)])
+planeta_con_anillos = Array[bool]([true, false, false, false, false, false])
+planeta_anillo_radio_interior = Array[float]([1.42, 0.0, 0.0, 0.0, 0.0, 0.0])
+planeta_anillo_radio_exterior = Array[float]([2.26, 0.0, 0.0, 0.0, 0.0, 0.0])
+planeta_colores_anillo = Array[Color]([Color(0.969, 0.776, 0.6, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 1)])
+planeta_inclinaciones_anillo = Array[float]([0.38, 0.0, 0.0, 0.0, 0.0, 0.0])
+planeta_aperturas_anillo = Array[float]([0.27, 0.0, 0.0, 0.0, 0.0, 0.0])

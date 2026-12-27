@@ -6,6 +6,7 @@ Actualizado: 2026-12-27. **Aquí se controla todo el proyecto:** cada pedido nue
 **Tareas 1.6 a 1.8 y 2.1 a 2.3 terminadas.** El jugador llega junto a su nave, recoge con E, guarda hasta 12 objetos en la mochila y suelta el último con Q. Hay 6000 residuos repartidos por un planeta con montañas, mesetas y cañones. En la recicladora de la nave vende todo con F o lo guarda en la nave con G. Con I abre el inventario: ve cada objeto, para qué sirve, y puede soltarlo, guardarlo o venderlo por separado. Todavía no hay nada que comprar.
 
 - `escenas/principal.tscn`: escena que se ejecuta, con planeta, luz y cielo que siguen la vertical local, y `ResiduosMundo` (sin parcela).
+- `shaders/cielo_planetario.gdshader`, `scripts/datos_cielo.gd` y `recursos/cielo/`: cielo violeta con 6 planetas y paso a espacio con estrellas al alejar el zoom.
 - `escenas/planeta.tscn`, `scripts/planeta.gd` y `scripts/generador_malla_planeta.gd`: planeta de 358 m de radio medio y malla en trozos.
 - `scripts/relieve_planeta.gd`, `scripts/evaluador_relieve.gd` y `recursos/planeta/relieve_inicial.tres`: única fuente de la altura del suelo. Todo lo que se apoye en el planeta debe usar `punto_superficie()` y `normal_en_direccion()` de `planeta.gd`, no el radio fijo.
 - `escenas/jugador.tscn`: personaje con cámara orbital, zoom exponencial más fino, marcador lejano sin sombra y pinza visible.
@@ -37,18 +38,17 @@ Actualizado: 2026-12-27. **Aquí se controla todo el proyecto:** cada pedido nue
   - Nemotron (NVIDIA) ya no se usa: lo pidió la persona usuaria el 2026-12-27. Si Codex y Gemini se quedan sin cuota, se espera.
 
 ## Siguiente tarea
-1. En curso, a la vez: **1.9** Interior de la nave, **1.10** Formaciones del terreno, **1.11** Objetos que ruedan y **1.13** Cielo.
+1. En curso, a la vez: **1.9** Interior de la nave, **1.10** Formaciones del terreno y **1.11** Objetos que ruedan.
 2. Luego: **1.12** Suelo y basura y **2.4** Comprar mejoras.
 
-### En pausa desde el 2026-12-27, 12:40 a. m.
-Las cuatro tareas en curso se detuvieron a medias para apagar la Mac. Nada de esto está revisado ni subido. Para seguir, basta con decir "seguimos".
+### Ramas de las tareas en curso
+Reanudadas el 2026-12-27 a las 11:23 a. m. Esto sirve para retomarlas si se vuelven a detener.
 
 | Tarea | Rama (solo en la Mac) | Agente y conversación | Cómo quedó |
 |---|---|---|---|
 | 1.9 Nave | `tarea-nave` | Codex `01a2b629-777a-77f1-8775-d75843054876` | Casi completa; su prueba tenía 3 fallos |
 | 1.11 Objetos que ruedan | `tarea-rodar` | Codex `01a2b62b-a646-7603-941e-ac3c055547b5` | Reordenando el código; aún no compila la prueba |
 | 1.10 Formaciones | `tarea-rocas` | Gemini `6e7c7f0c-d1ce-4260-9f20-1a6895f68f02` | Recién empezada |
-| 1.13 Cielo | `tarea-cielo` | Gemini `3784b3f3-2319-4ad9-928a-7eec4dff5005` | La primera versión se rechazó por su aspecto; se está rehaciendo |
 
 - Encargos, herramientas de prueba e imágenes de apoyo: carpeta `.trabajo/` (solo en la Mac, oculta). Encargos: `comun.md` y `e_nave.md`, `e_rodar.md`, `e_rocas.md`, `e_cielo2.md`. Pruebas en paralelo: `pt.sh`. Sus rutas apuntan a la carpeta temporal anterior: hay que cambiarlas.
 - Si las copias de trabajo ya no existen: `git worktree prune`, `git worktree add <carpeta> tarea-X`, copiar `.trabajo/ref/X` como `ref_temporal/` e importar con `godot --headless --path . --import`.
@@ -77,7 +77,7 @@ Cada punto está pensado para una sesión.
 - [ ] 1.12 Suelo y basura (después de 1.10). La luz y la niebla se quedan como están
   - Suelo sucio: tierra naranja con manchas ocres, rojizas y moradas, piedritas, grietas y arbustos de coral
   - Basura: unos 12 basureros enormes que se noten de lejos y poca basura suelta entre ellos; siguen siendo 6000 objetos y todos se pueden recoger. Alguno queda cerca de la nave para empezar
-- [~] 1.13 Cielo: desde el suelo se ven otros planetas, uno con anillos, sobre el cielo violeta actual. Al alejar el zoom, el cielo pasa poco a poco a espacio oscuro lleno de estrellas, con el planeta completo en medio
+- [x] 1.13 Cielo: desde el suelo se ven otros planetas, uno con anillos, sobre el cielo violeta actual. Al alejar el zoom, el cielo pasa poco a poco a espacio oscuro lleno de estrellas, con el planeta completo en medio
 
 ### 2. Economía y herramientas
 - [x] 2.1 Mochila de 12 objetos y su indicador
