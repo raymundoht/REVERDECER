@@ -3,18 +3,20 @@
 Actualizado: 2026-12-26. Mantener este archivo corto: lo terminado se resume en una línea.
 
 ## Ahora
-**Etapa 0: preparación.** Hay documentos, pero todavía no hay juego.
+**Etapa 1: interacción.** El proyecto de Godot arranca y muestra un suelo y una cápsula. Aún no hay controles.
+
+- `escenas/principal.tscn`: escena que se ejecuta (suelo de 40 x 40 m, luz, cielo y cámara fija).
+- `escenas/jugador.tscn`: personaje provisional, un `CharacterBody3D` sin script.
 
 ## Siguiente tarea
-**0.2** Crear el proyecto de Godot en esta carpeta, con un suelo y una cápsula visibles al pulsar Jugar.
-Requiere tener Godot instalado.
+**1.1** Mover al personaje con WASD y añadir una cámara en tercera persona que lo siga y gire con el ratón.
 
 ## Etapas del MVP
 Cada punto está pensado para una sesión.
 
 ### 0. Preparación
 - [x] 0.1 Documentos y repositorio
-- [ ] 0.2 Proyecto de Godot vacío que arranca
+- [x] 0.2 Proyecto de Godot vacío que arranca
 
 ### 1. Interacción
 - [ ] 1.1 Movimiento del personaje y cámara en tercera persona
