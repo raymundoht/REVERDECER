@@ -32,9 +32,9 @@ Actualizado: 2026-12-26. **Aquí se controla todo el proyecto:** cada pedido nue
 - Una idea nueva se anota y no interrumpe la tarea en curso, salvo que se pida.
 - El trabajo se reparte como en un departamento, cada agente con una tarea y en su propia copia, sin tocar los mismos archivos (máximo 4 a la vez por la memoria de la Mac):
   - **Claude:** jefe. Reparte, da instrucciones, revisa, prueba el juego, une y sube.
-  - **Codex:** programador principal; las tareas grandes.
+  - **Codex:** programador principal; puede llevar dos tareas a la vez.
   - **Gemini:** lo visual, comparando con las imágenes; sustituye a Codex sin cuota.
-  - **Nemotron (NVIDIA):** programación que no necesita ver imágenes, y apoyo cuando faltan los otros dos.
+  - Nemotron (NVIDIA) ya no se usa: lo pidió la persona usuaria el 2026-12-27. Si Codex y Gemini se quedan sin cuota, se espera.
 
 ## Siguiente tarea
 1. En curso, a la vez: **1.9** Interior de la nave, **1.10** Formaciones del terreno, **1.11** Objetos que ruedan y **1.13** Cielo.
