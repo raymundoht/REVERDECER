@@ -34,7 +34,7 @@ Actualizado: 2026-12-26. **Aquí se controla todo el proyecto:** cada pedido nue
 ## Siguiente tarea
 1. En curso: **1.7** Relieve.
 2. Después, a la vez si hay cuota: **1.9** Interior de la nave y **1.10** Formaciones del terreno.
-3. Luego: **1.11** Objetos que ruedan, **1.12** Pulir el entorno y **2.4** Comprar mejoras.
+3. Luego: **1.11** Objetos que ruedan, **1.12** Suelo y basura y **2.4** Comprar mejoras.
 
 ## Etapas de la primera versión
 Cada punto está pensado para una sesión.
@@ -55,7 +55,7 @@ Cada punto está pensado para una sesión.
 - [ ] 1.9 Interior de la nave: puertas automáticas, puesto de venta dentro y lugares para los demás (después de 1.7 y 2.3)
 - [ ] 1.10 Formaciones del terreno como en las láminas del valle (`docs/ESTILO.md`): rocas, riscos, picos con cresta y arcos de tierra que se puedan cruzar por debajo, para que no parezcan lomas lisas. Incluye una formación reconocible a la vista al empezar (después de 1.7)
 - [ ] 1.11 Objetos con peso: al soltarlos caen, ruedan un poco cuesta abajo según su forma y la pendiente, y se quedan quietos. Vale para la pinza y el inventario (después de 1.7)
-- [ ] 1.12 Pulir el entorno: suelo con variación de color, piedras pequeñas, huellas y arbustos de coral; cielo con el planeta anillado; luz, sombras y niebla del horizonte; montones de basura más grandes y visibles de lejos (después de 1.10)
+- [ ] 1.12 Suelo y basura: variedad de color y textura en el suelo, piedras pequeñas y arbustos de coral, para que no se vea vacío ni liso; montones con bastante basura acumulada (después de 1.10). El cielo, la luz y la niebla se quedan como están
 
 ### 2. Economía y herramientas
 - [x] 2.1 Mochila de 12 objetos y su indicador
@@ -72,7 +72,7 @@ Cada punto está pensado para una sesión.
 ### 3. Progreso del mundo
 - [ ] 3.1 Zonas hexagonales marcadas de forma sutil, con porcentaje propio y del planeta; quedan marcadas al 100 % (después de 1.7)
 - [ ] 3.2 Avisos: objetos que faltan en la zona y zona completa
-- [ ] 3.3 Transición visual: suelo, vegetación y color
+- [ ] 3.3 Transición visual: en las zonas que se limpian crece poco a poco una textura de hierba que muestra que se están purificando; después, vegetación y color
 - [ ] 3.4 Sonidos y efectos
 
 ### 4. Materiales, agua y química
