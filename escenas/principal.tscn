@@ -3,8 +3,8 @@
 [ext_resource type="Script" path="res://scripts/entorno_planetario.gd" id="1"]
 [ext_resource type="PackedScene" path="res://escenas/planeta.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://escenas/jugador.tscn" id="3"]
-[ext_resource type="PackedScene" path="res://escenas/parcela_residuos.tscn" id="4"]
 [ext_resource type="Shader" path="res://shaders/cielo_planetario.gdshader" id="5"]
+[ext_resource type="PackedScene" path="res://escenas/residuos_mundo.tscn" id="6"]
 
 [sub_resource type="ShaderMaterial" id="material_cielo"]
 shader = ExtResource("5")
@@ -16,9 +16,9 @@ radiance_size = 3
 [sub_resource type="Environment" id="ambiente"]
 background_mode = 2
 sky = SubResource("cielo")
-ambient_light_source = 3
-ambient_light_color = Color(0.58, 0.5, 0.62, 1)
-ambient_light_energy = 0.55
+ambient_light_source = 2
+ambient_light_color = Color(0.6, 0.52, 0.48, 1)
+ambient_light_energy = 0.42
 reflected_light_source = 2
 
 [node name="Principal" type="Node3D"]
@@ -31,11 +31,11 @@ environment = SubResource("ambiente")
 
 [node name="Jugador" parent="." instance=ExtResource("3")]
 
-[node name="ParcelaResiduos" parent="." instance=ExtResource("4")]
+[node name="ResiduosMundo" parent="." instance=ExtResource("6")]
 
 [node name="Sol" type="DirectionalLight3D" parent="."]
 light_color = Color(1, 0.91, 0.78, 1)
-light_energy = 1.15
+light_energy = 0.85
 shadow_enabled = true
 directional_shadow_max_distance = 80.0
 directional_shadow_split_1 = 0.18

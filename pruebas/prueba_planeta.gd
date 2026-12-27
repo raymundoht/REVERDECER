@@ -2,6 +2,8 @@ extends SceneTree
 ## Prueba automatica del planeta, la gravedad local y el zoom. Desde el proyecto:
 ## godot --headless --fixed-fps 60 --path . --script res://pruebas/prueba_planeta.gd
 
+const Geometria = preload("res://scripts/geometria_planetaria.gd")
+const VerificadorPlaneta = preload("res://pruebas/verificador_planeta.gd")
 const RADIO_ESPERADO: float = 358.0
 const VELOCIDAD: float = 5.0
 var _fallos: int = 0
@@ -36,11 +38,19 @@ func _probar() -> void:
 	var esfera: SphereShape3D = colision.shape as SphereShape3D
 	_comprobar("la colision es una esfera del radio configurado", esfera != null and is_equal_approx(esfera.radius, radio))
 	_comprobar("la malla usa varios trozos", planeta.get_node("Trozos").get_child_count() >= 24)
-	_comprobar("la malla tiene menos de 250000 triangulos", _contar_triangulos(planeta) < 250000)
-	var triangulos_escena: int = _contar_triangulos_escena(escena)
+	_comprobar("la malla tiene menos de 250000 triangulos", VerificadorPlaneta.contar_triangulos(planeta) < 250000)
+	var triangulos_escena: int = VerificadorPlaneta.contar_triangulos_escena(escena)
 	_comprobar("la escena completa queda bajo 250000 triangulos", triangulos_escena < 250000)
 	_comprobar("el error visual maximo es menor de 2 cm", planeta.call("error_visual_estimado") < 0.02)
-	_comprobar("el ocre tiene variacion suave", _malla_tiene_variacion(planeta))
+	_comprobar("los triangulos miran hacia fuera en sentido horario", VerificadorPlaneta.orientacion_exterior_horaria(planeta))
+	_comprobar("el ocre tiene variacion suave", VerificadorPlaneta.tiene_variacion(planeta))
+	var color_promedio: Color = VerificadorPlaneta.color_promedio(planeta)
+	_comprobar(
+		"el ocre se convierte de sRGB a lineal",
+		color_promedio.r > 0.35 and color_promedio.r < 0.52
+		and color_promedio.g > 0.08 and color_promedio.g < 0.2
+		and color_promedio.b > 0.03 and color_promedio.b < 0.1
+	)
 
 	var jugador: CharacterBody3D = escena.get_node("Jugador") as CharacterBody3D
 	for vertical: Vector3 in [Vector3.UP, Vector3.RIGHT, Vector3.DOWN]:
@@ -75,7 +85,9 @@ func _probar_zoom(planeta: Node3D, jugador: CharacterBody3D) -> void:
 	jugador.call("establecer_en_vertical", Vector3.UP)
 	var pivote: Node3D = jugador.get_node("PivoteCamara") as Node3D
 	var camara: Camera3D = pivote.get_node("Camara") as Camera3D
+	var marcador: GeometryInstance3D = jugador.get_node("MarcadorJugador") as GeometryInstance3D
 	_comprobar("la camara ajusta near y far", camara.near <= 0.1 and camara.far >= 1500.0)
+	_comprobar("el marcador lejano no proyecta sombra", marcador.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	pivote.call("establecer_zoom_inmediato", 0.0)
 	await _esperar(2)
 	_comprobar("el zoom minimo queda cerca de 3 m", absf(camara.global_position.distance_to(pivote.global_position) - 3.0) < 0.2)
@@ -92,12 +104,12 @@ func _probar_zoom(planeta: Node3D, jugador: CharacterBody3D) -> void:
 	rueda.pressed = true
 	var zoom_antes: float = pivote.get("nivel_zoom_objetivo") as float
 	pivote.call("_unhandled_input", rueda)
-	_comprobar("la rueda aleja la camara", (pivote.get("nivel_zoom_objetivo") as float) > zoom_antes)
+	_comprobar("la rueda usa media muesca anterior", is_equal_approx(pivote.get("nivel_zoom_objetivo") as float, zoom_antes + 0.04))
 	var gesto := InputEventPanGesture.new()
 	gesto.delta = Vector2(0.0, 1.0)
 	zoom_antes = pivote.get("nivel_zoom_objetivo") as float
 	pivote.call("_unhandled_input", gesto)
-	_comprobar("el gesto del trackpad hace zoom", (pivote.get("nivel_zoom_objetivo") as float) > zoom_antes)
+	_comprobar("el trackpad usa un factor pequeno", is_equal_approx(pivote.get("nivel_zoom_objetivo") as float, zoom_antes + 0.008))
 	var camara_segura: bool = true
 	for paso: int in 11:
 		pivote.call("establecer_zoom_inmediato", float(paso) / 10.0)
@@ -114,9 +126,21 @@ func _probar_zoom(planeta: Node3D, jugador: CharacterBody3D) -> void:
 	var ambiente: WorldEnvironment = jugador.get_parent().get_node("Ambiente") as WorldEnvironment
 	var cielo: ShaderMaterial = ambiente.environment.sky.sky_material as ShaderMaterial
 	_comprobar("el fondo lejano cambia a espacio violeta", (cielo.get_shader_parameter("mezcla_espacio") as float) > 0.9)
+	var sol: DirectionalLight3D = jugador.get_parent().get_node("Sol") as DirectionalLight3D
+	_comprobar("la luz lejana ilumina hacia la camara", (-sol.global_basis.z).dot(-camara.global_position.normalized()) > 0.98)
+	pivote.call("girar", Vector2(90.0 / (pivote.get("sensibilidad") as float), 0.0))
+	await _esperar(2)
+	_comprobar("la luz lejana sigue valida al orbitar 90 grados", (-sol.global_basis.z).dot(-camara.global_position.normalized()) > 0.98 and is_equal_approx(sol.global_basis.determinant(), 1.0))
+	_comprobar(
+		"el lado en sombra conserva luz ambiental suave",
+		ambiente.environment.ambient_light_source == Environment.AMBIENT_SOURCE_COLOR
+		and ambiente.environment.ambient_light_energy >= 0.3
+		and ambiente.environment.ambient_light_energy <= 0.5
+	)
 
 
 func _probar_pinza_inferior(escena: Node, planeta: Node3D, jugador: CharacterBody3D) -> void:
+	jugador.get_node("PivoteCamara").call("establecer_zoom_inmediato", 0.0)
 	jugador.call("establecer_en_vertical", Vector3.DOWN)
 	await _esperar(2)
 	var sol: DirectionalLight3D = escena.get_node("Sol") as DirectionalLight3D
@@ -128,52 +152,24 @@ func _probar_pinza_inferior(escena: Node, planeta: Node3D, jugador: CharacterBod
 	_comprobar("el horizonte sigue la vertical local", vertical_cielo.dot(Vector3.DOWN) > 0.999)
 	var pinza: Node3D = jugador.get_node("Cuerpo/Pinza") as Node3D
 	var punto: Node3D = pinza.get_node("PuntoSujecion") as Node3D
-	var objetos: Array[Node] = get_nodes_in_group("objetos_recogibles")
-	var objeto: Node3D = objetos[0] as Node3D
+	var mundo: Node3D = escena.get_node("ResiduosMundo") as Node3D
+	for cercano: RefCounted in mundo.call("todos_en_radio", jugador.global_position, 4.0) as Array:
+		mundo.call("retirar", cercano.get("id") as int)
+	var registro: RefCounted = (mundo.call("obtener_registros") as Array)[0] as RefCounted
+	var id: int = registro.get("id") as int
+	var datos: Resource = mundo.call("datos_tipo", registro.get("tipo") as int) as Resource
 	var radio: float = planeta.get("radio") as float
-	var altura: float = objeto.get("altura_apoyo") as float
+	var altura: float = datos.get("altura_apoyo") as float
 	var frente: Vector3 = -jugador.global_basis.z
-	objeto.global_position = Vector3.DOWN * (radio + altura) + frente * 1.2
-	objeto.global_basis = jugador.global_basis
+	var superficie: Vector3 = Geometria.desplazar_sobre_superficie(
+		jugador.global_position, frente * 1.2, Vector3.ZERO, radio
+	)
+	mundo.call("devolver_al_suelo", id, superficie + superficie.normalized() * altura, jugador.global_basis)
 	pinza.call("interactuar")
-	_comprobar("recoge en la cara inferior", objeto.get_parent() == punto)
+	_comprobar("recoge en la cara inferior", punto.get_child_count() == 1 and not (registro.get("en_suelo") as bool))
 	pinza.call("interactuar")
-	_comprobar("suelta en la cara inferior", objeto.get_parent() != punto)
-	_comprobar("lo soltado queda apoyado abajo", absf(objeto.global_position.length() - (radio + altura)) < 0.01)
-
-
-func _contar_triangulos(planeta: Node3D) -> int:
-	var total: int = 0
-	for nodo: Node in planeta.get_node("Trozos").get_children():
-		var trozo: MeshInstance3D = nodo as MeshInstance3D
-		if trozo != null and trozo.mesh != null:
-			for superficie: int in trozo.mesh.get_surface_count():
-				var arreglos: Array = trozo.mesh.surface_get_arrays(superficie)
-				var indices: PackedInt32Array = arreglos[Mesh.ARRAY_INDEX] as PackedInt32Array
-				total += indices.size() / 3
-	return total
-
-
-func _contar_triangulos_escena(escena: Node) -> int:
-	var total: int = 0
-	for nodo: Node in escena.find_children("*", "MeshInstance3D", true, false):
-		var instancia: MeshInstance3D = nodo as MeshInstance3D
-		if instancia.mesh != null:
-			total += instancia.mesh.get_faces().size() / 3
-	return total
-
-
-func _malla_tiene_variacion(planeta: Node3D) -> bool:
-	var minima: float = INF
-	var maxima: float = -INF
-	for nodo: Node in planeta.get_node("Trozos").get_children():
-		var trozo: MeshInstance3D = nodo as MeshInstance3D
-		var arreglos: Array = trozo.mesh.surface_get_arrays(0)
-		var colores: PackedColorArray = arreglos[Mesh.ARRAY_COLOR] as PackedColorArray
-		for color: Color in colores:
-			minima = minf(minima, color.get_luminance())
-			maxima = maxf(maxima, color.get_luminance())
-	return maxima - minima > 0.02
+	_comprobar("suelta en la cara inferior", punto.get_child_count() == 0 and (registro.get("en_suelo") as bool))
+	_comprobar("lo soltado queda apoyado abajo", absf((registro.get("posicion") as Vector3).length() - (radio + altura)) < 0.01)
 
 
 func _esperar(cuadros: int) -> void:

@@ -45,13 +45,13 @@ func _unhandled_input(evento: InputEvent) -> void:
 	elif evento is InputEventMouseButton and evento.is_pressed():
 		var boton := evento as InputEventMouseButton
 		if boton.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			aplicar_zoom(1.0)
+			aplicar_zoom(0.04)
 		elif boton.button_index == MOUSE_BUTTON_WHEEL_UP:
-			aplicar_zoom(-1.0)
+			aplicar_zoom(-0.04)
 		elif not capturado:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif evento is InputEventPanGesture:
-		aplicar_zoom((evento as InputEventPanGesture).delta.y)
+		aplicar_zoom((evento as InputEventPanGesture).delta.y * 0.008)
 	elif evento.is_action_pressed("liberar_raton"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
@@ -69,8 +69,8 @@ func girar(desplazamiento: Vector2) -> void:
 	_actualizar_camara()
 
 
-func aplicar_zoom(pasos: float) -> void:
-	nivel_zoom_objetivo = clampf(nivel_zoom_objetivo + pasos * 0.08, 0.0, 1.0)
+func aplicar_zoom(cambio: float) -> void:
+	nivel_zoom_objetivo = clampf(nivel_zoom_objetivo + cambio, 0.0, 1.0)
 
 
 func establecer_zoom_inmediato(valor: float) -> void:

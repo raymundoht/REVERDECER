@@ -10,7 +10,7 @@ const NORMALES_CARAS: Array[Vector3] = [
 	Vector3.BACK,
 	Vector3.FORWARD,
 ]
-const COLOR_BASE := Color(0.72, 0.42, 0.27)
+const COLOR_BASE := Color(0.477, 0.147, 0.059)
 
 
 static func crear_trozos(
@@ -83,7 +83,7 @@ static func _crear_trozo(
 			var b: int = a + 1
 			var c: int = a + lado
 			var d: int = c + 1
-			for indice: int in [a, b, d, a, d, c]:
+			for indice: int in [a, d, b, a, c, d]:
 				indices[cursor] = indice
 				cursor += 1
 	var arreglos: Array = []

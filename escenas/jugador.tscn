@@ -89,6 +89,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.7)
 
 [node name="MarcadorJugador" type="MeshInstance3D" parent="."]
 visible = false
+cast_shadow = 0
 position = Vector3(0, 4.5, 0)
 mesh = SubResource("malla_marcador")
 

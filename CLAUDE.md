@@ -23,7 +23,11 @@ Simulador 3D de limpieza, reciclaje y automatización para PC. Un astronauta res
 - Archivos y carpetas en `snake_case`, en español y sin acentos.
 - No subir secretos ni archivos pesados sin preguntar: el repositorio es público.
 
-## Al terminar una tarea
-1. Prueba el cambio y di qué se comprobó y qué no.
-2. Actualiza `docs/ESTADO.md`. Si hubo una decisión, añádela a `docs/DECISIONES.md`.
-3. Haz commit cuando la persona usuaria lo pida.
+## Flujo de cada tarea
+1. Codex implementa. Claude revisa el código, repite las pruebas y mira el juego.
+2. Si algo está mal, vuelve a Codex para corregirse. Nada sin revisar se sube.
+3. Cuando está bien, se actualiza `docs/ESTADO.md` (y `docs/DECISIONES.md` si hubo una decisión), y se hace commit y push a `main`.
+4. Después se pasa a la siguiente tarea.
+
+Si la persona usuaria pide un cambio que requiere tareas nuevas, se añaden a `docs/ESTADO.md` en el orden que corresponda antes de programarlas.
+Codex no hace commit ni push.

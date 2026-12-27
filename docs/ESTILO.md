@@ -1,6 +1,6 @@
 # Guía de estilo
 
-Fuente: láminas de `imagenes de referencia/00_Laminas/`, analizadas con Gemini y contrastadas. Las láminas no traen texto ni cotas: **todas las medidas y colores son estimados**. Taller, robot y valle aún no están analizados.
+Fuente: láminas de `imagenes de referencia/00_Laminas/`, analizadas con Gemini y contrastadas. Las láminas no traen texto ni cotas: **todas las medidas y colores son estimados**.
 
 ## Reglas generales
 - Aspecto de juguete de vinilo: formas gruesas, bordes redondeados, sin suciedad ni detalles finos.
@@ -63,6 +63,44 @@ Lámina 08. Medidas a tamaño real; en el juego se multiplican por **1.5** para 
 - **Vidrio y PET:** opacidad de 0.55-0.70 y 0.65-0.75; rugosidad de 0.10 y 0.20.
 - **Plástico opaco:** rugosidad 0.45.
 - El bidón no cabe de frente en la mordaza: se sujeta por el asa o el tapón.
+
+## Nave (base)
+Lámina 11. Es la nave en la que llega el jugador.
+
+- **Forma:** fuselaje largo de sección octogonal con costillas y ventanas rectangulares, dos turbinas cilíndricas arriba y un hangar trapezoidal abierto con rampa de planchas. Ligeramente hundida e inclinada.
+- **Medidas en la lámina:** 30 x 8 m; hangar de 5.5 x 3.8; rampa de 3.5 x 3. En el juego se reduce a unos 20 m de largo.
+- **Colores:** casco `#C9C0B5`, franja y turbinas `#C95B2B`, metal oscuro `#5E5450`, interior `#3B3433`, luces `#FFBC42` emisivas. Rugosidad 0.6, metálico 0.35.
+- **Al restaurar la zona:** luces cálidas encendidas y lianas `#658A22`.
+
+## Taller
+Lámina 09. Colores comunes: crema `#E5C7A8`, petróleo `#3B6263`, luz cian `#39E5F5`, luz ámbar `#FFB830`.
+
+- **Banco de trabajo (estaciones de mejora):** nicho en arco de 2.5 x 2.15 x 0.95 m; panel petróleo con herramientas, encimera de madera `#D9883A` a 0.88 m, cajones debajo, farol y plantas en domos.
+- **Recicladora (venta):** 1.85 m de alto y 1.8 de ancho; placa petróleo con símbolo de reciclaje cian, boca con luz naranja, cajón y tubo translúcido cian a la derecha.
+- **Contenedores:** gris `#7A706B` con engranaje para metal, verde `#5B9632` para vidrio y amarillo `#F5A413` con botella para plástico.
+
+## Carrito con cepillos
+Adapta el carrito clasificador de la lámina 09 para conducirlo.
+
+- Plataforma crema de 1.7 x 1.0 m, cuatro ruedas de 0.35 con tapacubos `#F29116` y manillar en U con agarre petróleo. El personaje va de pie detrás.
+- Los tres contenedores van encima. Debajo, dos cepillos redondos delanteros y un rodillo central que giran.
+
+## Robot recolector
+- 0.80 m de alto más un brote de 0.20. Cabeza de cápsula crema `#F0C69E` con visor negro `#222428` y ojos en arco `#7CF3FF`; orejeras naranja y petróleo; torso ovoide con luz cian; brazos grises con pinzas en C; dos ruedas de 0.28.
+- Menos de 3000 triángulos. Se mueven ruedas, cabeza, brazos y ojos.
+
+## Valle
+
+| Elemento | Sucio | Restaurado |
+|---|---|---|
+| Suelo | `#D67648` | Pasto `#7DA820` y `#527A1E`, senderos `#C98B63` |
+| Agua | Cauce seco `#D9B6A3` | Turquesa `#38B2B8` con espuma `#E8F8F8` |
+| Flores | No hay | `#FFD438` y `#C46EE8` |
+| Fauna y hongos | No hay | Hongos `#299EE8` con borde `#5CF2FF`, de 0.4 a 1 m |
+
+- **Rocas:** bloques suaves de 1 a 2.5 m, `#E67B42` y `#887489`. Arcos de arenisca `#E37846` de hasta 20 m.
+- **Arbustos de coral:** `#8A1E4F` a `#E0347A`, 0.7-1.2 m; ya existen al llegar. Árboles de coral `#ED5A42`, 4-6 m, al restaurar.
+- **Cielo:** `#B584C8` a `#F7C699` con un planeta anillado `#D89ED0`.
 
 ## Diferencias entre láminas y criterio
 - **Dedos:** 4 en el cuerpo entero y 5 en la lámina del guante. Se usan 4.
