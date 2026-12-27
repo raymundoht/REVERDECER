@@ -3,7 +3,7 @@
 Actualizado: 2026-12-26. **Aquí se controla todo el proyecto:** cada pedido nuevo se anota en este archivo antes de programarlo. `[x]` hecho y en GitHub, `[~]` en curso, `[ ]` pendiente.
 
 ## Ahora
-**Tareas 1.6, 1.8, 2.1 y 2.2 terminadas.** El jugador llega junto a su nave, recoge con E, guarda hasta 12 objetos en la mochila y suelta el último con Q. Hay 6000 residuos repartidos por el planeta. En la recicladora de la nave vende todo con F y gana créditos. Todavía no hay nada que comprar.
+**Tareas 1.6, 1.8 y 2.1 a 2.3 terminadas.** El jugador llega junto a su nave, recoge con E, guarda hasta 12 objetos en la mochila y suelta el último con Q. Hay 6000 residuos repartidos por el planeta. En la recicladora de la nave vende todo con F o lo guarda en la nave con G. Con I abre el inventario: ve cada objeto, para qué sirve, y puede soltarlo, guardarlo o venderlo por separado. Todavía no hay nada que comprar.
 
 - `escenas/principal.tscn`: escena que se ejecuta, con planeta, luz y cielo que siguen la vertical local, y `ResiduosMundo` (sin parcela).
 - `escenas/planeta.tscn`, `scripts/planeta.gd` y `scripts/generador_malla_planeta.gd`: esfera configurable de 358 m de radio, colisión exacta y malla ocre en trozos con orientación horaria hacia fuera.
@@ -17,7 +17,8 @@ Actualizado: 2026-12-26. **Aquí se controla todo el proyecto:** cada pedido nue
 - `scripts/mochila.gd`, `recursos/mochila/` y `escenas/interfaz_juego.tscn`: contenido, capacidad e indicador en pantalla.
 - `escenas/punto_venta.tscn` y `scripts/punto_venta.gd`: recicladora reutilizable para la nave y las tiendas. Precios en `recursos/economia/`.
 - `scripts/creditos.gd`, `scripts/interaccion_venta.gd` y `scripts/registro_reciclaje.gd`: saldo, tecla F y cuenta de lo vendido, que servirá para el porcentaje de limpieza.
-- `pruebas/prueba_astronauta.gd`, `pruebas/prueba_venta.gd`, `pruebas/prueba_nave.gd`, `pruebas/prueba_mochila.gd`, `pruebas/prueba_movimiento.gd`, `pruebas/prueba_pinza.gd`, `pruebas/prueba_planeta.gd` y `pruebas/prueba_residuos.gd`: pruebas automáticas; los comandos están al inicio de cada archivo.
+- `escenas/ventana_inventario.tscn`, `scripts/ventana_inventario.gd` y `scripts/almacen_nave.gd`: ventana de inventario y material guardado para fabricar. Los materiales se describen en `recursos/materiales/`.
+- `pruebas/prueba_inventario.gd`, `pruebas/prueba_astronauta.gd`, `pruebas/prueba_venta.gd`, `pruebas/prueba_nave.gd`, `pruebas/prueba_mochila.gd`, `pruebas/prueba_movimiento.gd`, `pruebas/prueba_pinza.gd`, `pruebas/prueba_planeta.gd` y `pruebas/prueba_residuos.gd`: pruebas automáticas; los comandos están al inicio de cada archivo.
 
 ## Referencias visuales
 - `imagenes de referencia/` (solo en la Mac, sin subir a GitHub): 57 imágenes del astronauta, equipo, residuos, taller y valle. `00_Laminas/` reúne las láminas generales; el resto son recortes. Godot la ignora por su `.gdignore`.
@@ -98,5 +99,5 @@ Ninguno.
 
 ## Decisiones pendientes
 - Nombre definitivo (no bloquea el prototipo).
-- Precios de compra, reparación y recarga (antes de 2.3).
+- Precios de compra, reparación y recarga (antes de 2.4).
 - Cantidad de residuos: con 6000, los montones quedan a unos 75 m entre sí. Se cambia en `ResiduosMundo`.
