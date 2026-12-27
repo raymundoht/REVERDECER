@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="DatosFormaciones" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/datos_formaciones.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+semilla = 4110
+cantidad_rocas_sueltas = 260
+cantidad_grupos_rocas = 72
+cantidad_riscos = 196
+cantidad_crestas = 118
+cantidad_arcos = 10
+distancia_arco_inicio = 84.0
+angulo_arco_inicio_grados = -22.0
+altura_arco_inicio = 17.5
+radio_libre_inicio = 26.5
+margen_nave = 8.0
+margen_tiendas = 4.5
+margen_canon = 4.5
+corredor_meridiano = 5.5
+tamano_sector_pequeno = 90.0
+tamano_sector_grande = 180.0
+distancia_pequenas = 135.0
+distancia_grandes = 290.0
+radio_colision_activa = 58.0
+color_arenisca = Color(0.921569, 0.513726, 0.294118, 1)
+color_roca_naranja = Color(0.933333, 0.505882, 0.27451, 1)
+color_roca_morada = Color(0.584314, 0.494118, 0.592157, 1)
+color_roca_terracota = Color(0.839216, 0.423529, 0.243137, 1)
+color_cresta_clara = Color(0.886275, 0.576471, 0.384314, 1)
+variacion_color = 0.06

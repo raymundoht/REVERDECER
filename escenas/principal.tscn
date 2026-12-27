@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/entorno_planetario.gd" id="1"]
 [ext_resource type="PackedScene" path="res://escenas/planeta.tscn" id="2"]
@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://escenas/nave.tscn" id="7"]
 [ext_resource type="Script" path="res://scripts/registro_reciclaje.gd" id="8"]
 [ext_resource type="Script" path="res://scripts/almacen_nave.gd" id="9"]
+[ext_resource type="PackedScene" path="res://escenas/formaciones_mundo.tscn" id="10"]
 
 [sub_resource type="ShaderMaterial" id="material_cielo"]
 shader = ExtResource("5")
@@ -35,6 +36,8 @@ environment = SubResource("ambiente")
 [node name="Jugador" parent="." instance=ExtResource("3")]
 
 [node name="Nave" parent="." instance=ExtResource("7")]
+
+[node name="FormacionesMundo" parent="." instance=ExtResource("10")]
 
 [node name="ResiduosMundo" parent="." instance=ExtResource("6")]
 

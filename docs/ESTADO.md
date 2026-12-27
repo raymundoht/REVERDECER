@@ -13,6 +13,7 @@ Actualizado: 2026-12-27. **Aquí se controla todo el proyecto:** cada pedido nue
 - `escenas/residuos/` y `recursos/residuos/`: 9 residuos provisionales de metal, vidrio y plástico, construidos con formas básicas y descritos por datos.
 - `escenas/residuos_mundo.tscn`, `scripts/almacen_residuos.gd`, `scripts/generador_residuos_mundo.gd`, `scripts/residuos_mundo.gd`, `scripts/sector_residuos_visual.gd`, `scripts/puntos_residuos_lejanos.gd` y `shaders/puntos_residuos.gdshader`: fuente única por sectores, `MultiMesh` cercano por sector y tipo con reutilización de sectores, y tres capas de puntos de color en vista lejana.
 - `escenas/astronauta.tscn` y `scripts/animador_astronauta.gd`: astronauta, mochila y pinza hechos por código, con articulaciones y animación preparadas para cambiar el modelo por uno de Blender.
+- `escenas/formaciones_mundo.tscn`, `scripts/formaciones_mundo.gd` y `recursos/planeta/formaciones_inicial.tres`: rocas, riscos, crestas y 10 arcos por sectores, con colisión solo cerca del jugador. Lo que se coloque en el suelo debe consultar `esta_en_formacion()`.
 - `scripts/geometria_planetaria.gd`: utilidad común para proyectar, orientar y transportar objetos sobre el planeta.
 - `scripts/pinza.gd` y `scripts/objeto_recogible.gd`: recogida y soltado conectados al almacén; solo el objeto sujeto existe como nodo temporal.
 - `escenas/nave.tscn` y `scripts/nave.gd`: nave con colisión, zona sin residuos y lugares reservados para venta, 3 mejoras y 6 robots. Sus mallas salen de `generador_malla_nave.gd`.
@@ -38,7 +39,7 @@ Actualizado: 2026-12-27. **Aquí se controla todo el proyecto:** cada pedido nue
   - Nemotron (NVIDIA) ya no se usa: lo pidió la persona usuaria el 2026-12-27. Si Codex y Gemini se quedan sin cuota, se espera.
 
 ## Siguiente tarea
-1. En curso, a la vez: **1.9** Interior de la nave, **1.10** Formaciones del terreno y **1.11** Objetos que ruedan.
+1. En curso, a la vez: **1.9** Interior de la nave y **1.11** Objetos que ruedan.
 2. Luego: **1.12** Suelo y basura y **2.4** Comprar mejoras.
 
 ### Ramas de las tareas en curso
@@ -48,7 +49,6 @@ Reanudadas el 2026-12-27 a las 11:23 a. m. Esto sirve para retomarlas si se vuel
 |---|---|---|---|
 | 1.9 Nave | `tarea-nave` | Codex `01a2b629-777a-77f1-8775-d75843054876` | Casi completa; su prueba tenía 3 fallos |
 | 1.11 Objetos que ruedan | `tarea-rodar` | Codex `01a2b62b-a646-7603-941e-ac3c055547b5` | Reordenando el código; aún no compila la prueba |
-| 1.10 Formaciones | `tarea-rocas` | Gemini `6e7c7f0c-d1ce-4260-9f20-1a6895f68f02` | Recién empezada |
 
 - Encargos, herramientas de prueba e imágenes de apoyo: carpeta `.trabajo/` (solo en la Mac, oculta). Encargos: `comun.md` y `e_nave.md`, `e_rodar.md`, `e_rocas.md`, `e_cielo2.md`. Pruebas en paralelo: `pt.sh`. Sus rutas apuntan a la carpeta temporal anterior: hay que cambiarlas.
 - Si las copias de trabajo ya no existen: `git worktree prune`, `git worktree add <carpeta> tarea-X`, copiar `.trabajo/ref/X` como `ref_temporal/` e importar con `godot --headless --path . --import`.
@@ -72,7 +72,7 @@ Cada punto está pensado para una sesión.
 - [x] 1.7 Relieve: 20 montañas, mesetas y 3 cañones; llano junto a la nave y en los 4 sitios de las tiendas. De cerca aún parecen lomas lisas: se mejora en 1.10
 - [x] 1.8 Astronauta parecido al de las láminas, con animación (formas básicas; se sigue puliendo con el modelo final en 6.3)
 - [~] 1.9 Interior de la nave: puertas automáticas, puesto de venta dentro y lugares para los demás (después de 1.7 y 2.3)
-- [~] 1.10 Formaciones del terreno como en las láminas del valle (`docs/ESTILO.md`): rocas, riscos, picos con cresta y arcos de tierra que se puedan cruzar por debajo, para que no parezcan lomas lisas. Incluye una formación reconocible a la vista al empezar (después de 1.7)
+- [x] 1.10 Formaciones del terreno como en las láminas del valle (`docs/ESTILO.md`): rocas, riscos, picos con cresta y arcos de tierra que se puedan cruzar por debajo, para que no parezcan lomas lisas. Incluye una formación reconocible a la vista al empezar (después de 1.7)
 - [~] 1.11 Objetos con peso: al soltarlos caen, ruedan un poco cuesta abajo según su forma y la pendiente, y se quedan quietos. Vale para la pinza y el inventario (después de 1.7)
 - [ ] 1.12 Suelo y basura (después de 1.10). La luz y la niebla se quedan como están
   - Suelo sucio: tierra naranja con manchas ocres, rojizas y moradas, piedritas, grietas y arbustos de coral
