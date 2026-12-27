@@ -1,19 +1,25 @@
 class_name InterfazJuego
 extends CanvasLayer
-## Indicador discreto de la mochila, conteos por material y ayuda de teclas.
+## Coordina los paneles de mochila, creditos, aviso de nave llena e interaccion.
 
+const TipoAvisoInteraccion = preload("res://scripts/aviso_interaccion_venta.gd")
+const TipoAvisoLlena = preload("res://scripts/aviso_mochila_llena.gd")
+const TipoCreditos = preload("res://scripts/creditos.gd")
 const TipoDatosResiduo = preload("res://scripts/datos_residuo.gd")
+const TipoInteraccionVenta = preload("res://scripts/interaccion_venta.gd")
 const TipoMochila = preload("res://scripts/mochila.gd")
+const TipoPanelCreditos = preload("res://scripts/panel_creditos.gd")
+const TipoPuntoVenta = preload("res://scripts/punto_venta.gd")
 const COLOR_BARRA_NORMAL := Color(0.45, 0.75, 0.58, 1.0)
 const COLOR_BARRA_ALTA := Color(0.91, 0.52, 0.20, 1.0)
 const COLOR_BARRA_LLENA := Color(0.87, 0.28, 0.20, 1.0)
 
 @export var ruta_mochila: NodePath = NodePath("../Mochila")
-@export_range(0.3, 5.0, 0.1) var duracion_aviso_llena: float = 1.8
-@export_range(0.1, 1.5, 0.05) var duracion_desvanecido: float = 0.35
+@export var ruta_creditos: NodePath = NodePath("../Creditos")
+@export var ruta_interaccion_venta: NodePath = NodePath("../InteraccionVenta")
 
 var _mochila: TipoMochila = null
-var _tiempo_aviso: float = 0.0
+var _interaccion_venta: TipoInteraccionVenta = null
 var _estilo_barra: StyleBoxFlat = null
 
 @onready var _contador: Label = $Raiz/PanelMochila/Contenido/Cabecera/Contador
@@ -21,7 +27,9 @@ var _estilo_barra: StyleBoxFlat = null
 @onready var _contador_metal: Label = $Raiz/PanelMochila/Contenido/Materiales/GrupoMetal/ContadorMetal
 @onready var _contador_vidrio: Label = $Raiz/PanelMochila/Contenido/Materiales/GrupoVidrio/ContadorVidrio
 @onready var _contador_plastico: Label = $Raiz/PanelMochila/Contenido/Materiales/GrupoPlastico/ContadorPlastico
-@onready var _aviso_llena: PanelContainer = $Raiz/AvisoLlena
+@onready var _aviso_llena: TipoAvisoLlena = $Raiz/AvisoLlena as TipoAvisoLlena
+@onready var _panel_creditos: TipoPanelCreditos = $Raiz/PanelCreditos as TipoPanelCreditos
+@onready var _aviso_interaccion: TipoAvisoInteraccion = $Raiz/AvisoInteraccion as TipoAvisoInteraccion
 
 
 func _ready() -> void:
@@ -29,26 +37,12 @@ func _ready() -> void:
 	if estilo_original is StyleBoxFlat:
 		_estilo_barra = (estilo_original as StyleBoxFlat).duplicate() as StyleBoxFlat
 		_barra.add_theme_stylebox_override("fill", _estilo_barra)
-	_aviso_llena.visible = false
-	_aviso_llena.modulate.a = 0.0
-	var candidata: TipoMochila = _buscar_mochila()
-	if candidata != null:
-		conectar_mochila(candidata)
-	else:
-		_actualizar_datos()
-
-
-func _physics_process(delta: float) -> void:
-	if _tiempo_aviso <= 0.0:
-		return
-	_tiempo_aviso = maxf(0.0, _tiempo_aviso - delta)
-	if _tiempo_aviso <= 0.0:
-		_aviso_llena.visible = false
-		_aviso_llena.modulate.a = 0.0
-	elif _tiempo_aviso < duracion_desvanecido:
-		_aviso_llena.modulate.a = _tiempo_aviso / maxf(duracion_desvanecido, 0.01)
-	else:
-		_aviso_llena.modulate.a = 1.0
+	_aviso_llena.configurar_jugador(get_parent() as Node3D)
+	conectar_mochila(_buscar_nodo(ruta_mochila, "Mochila") as TipoMochila)
+	conectar_creditos(_buscar_nodo(ruta_creditos, "Creditos") as TipoCreditos)
+	conectar_interaccion_venta(
+		_buscar_nodo(ruta_interaccion_venta, "InteraccionVenta") as TipoInteraccionVenta
+	)
 
 
 func conectar_mochila(nueva_mochila: TipoMochila) -> void:
@@ -61,7 +55,30 @@ func conectar_mochila(nueva_mochila: TipoMochila) -> void:
 	if _mochila != null:
 		_mochila.cambiada.connect(_actualizar_datos)
 		_mochila.llena.connect(_mostrar_aviso_llena)
+	_aviso_interaccion.configurar_mochila(_mochila)
 	_actualizar_datos()
+
+
+func conectar_creditos(nuevos_creditos: TipoCreditos) -> void:
+	_panel_creditos.conectar_creditos(nuevos_creditos)
+
+
+func conectar_interaccion_venta(nueva_interaccion: TipoInteraccionVenta) -> void:
+	if _interaccion_venta != null:
+		if _interaccion_venta.punto_activo_cambiado.is_connected(_al_cambiar_punto):
+			_interaccion_venta.punto_activo_cambiado.disconnect(_al_cambiar_punto)
+		if _interaccion_venta.venta_realizada.is_connected(_al_vender):
+			_interaccion_venta.venta_realizada.disconnect(_al_vender)
+		if _interaccion_venta.venta_sin_objetos.is_connected(_al_vender_vacio):
+			_interaccion_venta.venta_sin_objetos.disconnect(_al_vender_vacio)
+	_interaccion_venta = nueva_interaccion
+	if _interaccion_venta != null:
+		_interaccion_venta.punto_activo_cambiado.connect(_al_cambiar_punto)
+		_interaccion_venta.venta_realizada.connect(_al_vender)
+		_interaccion_venta.venta_sin_objetos.connect(_al_vender_vacio)
+		_aviso_interaccion.establecer_punto_activo(_interaccion_venta.punto_activo())
+	else:
+		_aviso_interaccion.establecer_punto_activo(null)
 
 
 func texto_contador() -> String:
@@ -70,6 +87,42 @@ func texto_contador() -> String:
 
 func aviso_llena_visible() -> bool:
 	return _aviso_llena.visible
+
+
+func texto_aviso_llena() -> String:
+	return _aviso_llena.texto_aviso()
+
+
+func indicador_nave_visible() -> bool:
+	return _aviso_llena.indicador_visible()
+
+
+func texto_indicador_nave() -> String:
+	return _aviso_llena.texto_indicador()
+
+
+func texto_creditos() -> String:
+	return _panel_creditos.texto_saldo()
+
+
+func aviso_venta_visible() -> bool:
+	return _panel_creditos.aviso_visible()
+
+
+func texto_aviso_venta() -> String:
+	return _panel_creditos.texto_aviso()
+
+
+func aviso_interaccion_visible() -> bool:
+	return _aviso_interaccion.visible
+
+
+func texto_interaccion() -> String:
+	return _aviso_interaccion.texto_actual()
+
+
+func total_interaccion_mostrado() -> int:
+	return _aviso_interaccion.total_mostrado()
 
 
 func _actualizar_datos() -> void:
@@ -83,6 +136,8 @@ func _actualizar_datos() -> void:
 	_contador_metal.text = str(conteo.get(TipoDatosResiduo.TipoMaterial.METAL, 0))
 	_contador_vidrio.text = str(conteo.get(TipoDatosResiduo.TipoMaterial.VIDRIO, 0))
 	_contador_plastico.text = str(conteo.get(TipoDatosResiduo.TipoMaterial.PLASTICO, 0))
+	_aviso_llena.establecer_llena(_mochila != null and _mochila.esta_llena())
+	_aviso_interaccion.actualizar()
 
 
 func _actualizar_color_barra(cantidad: int, capacidad: int) -> void:
@@ -98,17 +153,25 @@ func _actualizar_color_barra(cantidad: int, capacidad: int) -> void:
 
 
 func _mostrar_aviso_llena() -> void:
-	_tiempo_aviso = duracion_aviso_llena
-	_aviso_llena.visible = true
-	_aviso_llena.modulate.a = 1.0
+	_aviso_llena.mostrar_aviso()
 
 
-func _buscar_mochila() -> TipoMochila:
-	if not ruta_mochila.is_empty():
-		var nodo: Node = get_node_or_null(ruta_mochila)
-		if nodo is TipoMochila:
-			return nodo as TipoMochila
+func _al_cambiar_punto(punto: Node3D) -> void:
+	_aviso_interaccion.establecer_punto_activo(punto as TipoPuntoVenta)
+
+
+func _al_vender(creditos_recibidos: int, _cantidad: int, _por_material: Dictionary) -> void:
+	_panel_creditos.mostrar_ganancia(creditos_recibidos)
+
+
+func _al_vender_vacio() -> void:
+	_panel_creditos.mostrar_sin_objetos()
+
+
+func _buscar_nodo(ruta: NodePath, nombre_respaldo: String) -> Node:
+	if not ruta.is_empty():
+		var nodo: Node = get_node_or_null(ruta)
+		if nodo != null:
+			return nodo
 	var padre: Node = get_parent()
-	if padre != null:
-		return padre.get_node_or_null("Mochila") as TipoMochila
-	return null
+	return padre.get_node_or_null(nombre_respaldo) if padre != null else null

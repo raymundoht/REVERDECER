@@ -1,6 +1,9 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scripts/interfaz_juego.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/panel_creditos.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/aviso_interaccion_venta.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/aviso_mochila_llena.gd" id="4"]
 
 [sub_resource type="StyleBoxFlat" id="estilo_panel"]
 content_margin_left = 12.0
@@ -53,6 +56,13 @@ corner_radius_top_right = 5
 corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
 
+[sub_resource type="StyleBoxFlat" id="estilo_punto_credito"]
+bg_color = Color(1, 0.722, 0.188, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
 [sub_resource type="StyleBoxFlat" id="estilo_aviso"]
 content_margin_left = 16.0
 content_margin_top = 8.0
@@ -64,6 +74,38 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.91, 0.46, 0.17, 0.95)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="estilo_aviso_venta"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+bg_color = Color(0.08, 0.16, 0.18, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.224, 0.898, 0.961, 0.9)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="estilo_indicador_nave"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.16, 0.1, 0.08, 0.86)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.722, 0.188, 0.75)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
@@ -223,27 +265,151 @@ theme_override_colors/font_color = Color(0.98, 0.96, 0.93, 1)
 theme_override_font_sizes/font_size = 13
 text = "0"
 
+[node name="PanelCreditos" type="PanelContainer" parent="Raiz"]
+layout_mode = 0
+offset_left = 276.0
+offset_top = 18.0
+offset_right = 406.0
+offset_bottom = 86.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("estilo_panel")
+script = ExtResource("2")
+
+[node name="Contenido" type="VBoxContainer" parent="Raiz/PanelCreditos"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="TituloCreditos" type="Label" parent="Raiz/PanelCreditos/Contenido"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.92, 0.88, 0.83, 1)
+theme_override_font_sizes/font_size = 13
+text = "Créditos"
+
+[node name="FilaValor" type="HBoxContainer" parent="Raiz/PanelCreditos/Contenido"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 7
+
+[node name="IconoCredito" type="Panel" parent="Raiz/PanelCreditos/Contenido/FilaValor"]
+custom_minimum_size = Vector2(10, 10)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("estilo_punto_credito")
+
+[node name="ValorCreditos" type="Label" parent="Raiz/PanelCreditos/Contenido/FilaValor"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.91, 0.68, 1)
+theme_override_font_sizes/font_size = 18
+text = "0"
+
+[node name="IndicadorNave" type="PanelContainer" parent="Raiz"]
+visible = false
+layout_mode = 0
+offset_left = 18.0
+offset_top = 116.0
+offset_right = 264.0
+offset_bottom = 148.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("estilo_indicador_nave")
+
+[node name="TextoIndicadorNave" type="Label" parent="Raiz/IndicadorNave"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.72, 1)
+theme_override_font_sizes/font_size = 13
+text = "Ve a la nave a vender · 0 m"
+
 [node name="AvisoLlena" type="PanelContainer" parent="Raiz"]
 visible = false
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -82.0
+offset_left = -180.0
 offset_top = 18.0
-offset_right = 82.0
+offset_right = 180.0
 offset_bottom = 54.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("estilo_aviso")
+script = ExtResource("4")
 
 [node name="TextoAviso" type="Label" parent="Raiz/AvisoLlena"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.92, 0.84, 1)
 theme_override_font_sizes/font_size = 15
-text = "Mochila llena"
+text = "Mochila llena · Ve a la nave a vender"
 horizontal_alignment = 1
+
+[node name="AvisoVenta" type="PanelContainer" parent="Raiz"]
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -110.0
+offset_top = 64.0
+offset_right = 110.0
+offset_bottom = 100.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("estilo_aviso_venta")
+
+[node name="TextoAvisoVenta" type="Label" parent="Raiz/AvisoVenta"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.92, 0.99, 1, 1)
+theme_override_font_sizes/font_size = 15
+text = "+0 créditos"
+horizontal_alignment = 1
+
+[node name="AvisoInteraccion" type="PanelContainer" parent="Raiz"]
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -130.0
+offset_top = -98.0
+offset_right = 130.0
+offset_bottom = -58.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("estilo_panel")
+script = ExtResource("3")
+
+[node name="FilaInteraccion" type="HBoxContainer" parent="Raiz/AvisoInteraccion"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="TeclaF" type="PanelContainer" parent="Raiz/AvisoInteraccion/FilaInteraccion"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("estilo_tecla")
+
+[node name="LetraF" type="Label" parent="Raiz/AvisoInteraccion/FilaInteraccion/TeclaF"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.98, 0.96, 0.93, 1)
+theme_override_font_sizes/font_size = 13
+text = "F"
+
+[node name="TextoInteraccion" type="Label" parent="Raiz/AvisoInteraccion/FilaInteraccion"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.98, 0.96, 0.93, 1)
+theme_override_font_sizes/font_size = 14
+text = "Vender (+0 créditos)"
 
 [node name="AyudaControles" type="PanelContainer" parent="Raiz"]
 layout_mode = 1

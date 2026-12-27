@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/entorno_planetario.gd" id="1"]
 [ext_resource type="PackedScene" path="res://escenas/planeta.tscn" id="2"]
@@ -6,6 +6,7 @@
 [ext_resource type="Shader" path="res://shaders/cielo_planetario.gdshader" id="5"]
 [ext_resource type="PackedScene" path="res://escenas/residuos_mundo.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://escenas/nave.tscn" id="7"]
+[ext_resource type="Script" path="res://scripts/registro_reciclaje.gd" id="8"]
 
 [sub_resource type="ShaderMaterial" id="material_cielo"]
 shader = ExtResource("5")
@@ -35,6 +36,9 @@ environment = SubResource("ambiente")
 [node name="Nave" parent="." instance=ExtResource("7")]
 
 [node name="ResiduosMundo" parent="." instance=ExtResource("6")]
+
+[node name="RegistroReciclaje" type="Node" parent="."]
+script = ExtResource("8")
 
 [node name="Sol" type="DirectionalLight3D" parent="."]
 light_color = Color(1, 0.91, 0.78, 1)

@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://scripts/jugador.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/camara_orbital.gd" id="2"]
@@ -7,6 +7,8 @@
 [ext_resource type="Resource" path="res://recursos/mochila/mochila_inicial.tres" id="5"]
 [ext_resource type="PackedScene" path="res://escenas/mochila_visual.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://escenas/interfaz_juego.tscn" id="7"]
+[ext_resource type="Script" path="res://scripts/creditos.gd" id="8"]
+[ext_resource type="Script" path="res://scripts/interaccion_venta.gd" id="9"]
 
 [sub_resource type="CapsuleShape3D" id="forma"]
 radius = 0.4
@@ -97,6 +99,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.7)
 [node name="Mochila" type="Node" parent="."]
 script = ExtResource("4")
 datos = ExtResource("5")
+
+[node name="Creditos" type="Node" parent="."]
+script = ExtResource("8")
+
+[node name="InteraccionVenta" type="Node" parent="."]
+script = ExtResource("9")
 
 [node name="InterfazJuego" parent="." instance=ExtResource("7")]
 

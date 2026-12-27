@@ -1,0 +1,79 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/punto_venta.gd" id="1"]
+[ext_resource type="Resource" path="res://recursos/economia/precios_venta.tres" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="mat_crema"]
+albedo_color = Color(0.898, 0.78, 0.659, 1)
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="mat_petroleo"]
+albedo_color = Color(0.231, 0.384, 0.388, 1)
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="mat_simbolo_cian"]
+albedo_color = Color(0.224, 0.898, 0.961, 1)
+roughness = 0.2
+emission_enabled = true
+emission = Color(0.224, 0.898, 0.961, 1)
+emission_energy_multiplier = 1.8
+
+[sub_resource type="StandardMaterial3D" id="mat_luz_ambar"]
+albedo_color = Color(1, 0.722, 0.188, 1)
+roughness = 0.25
+emission_enabled = true
+emission = Color(1, 0.722, 0.188, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="StandardMaterial3D" id="mat_interior"]
+albedo_color = Color(0.184, 0.208, 0.22, 1)
+roughness = 0.75
+
+[sub_resource type="StandardMaterial3D" id="mat_tubo_cian"]
+transparency = 1
+albedo_color = Color(0.224, 0.898, 0.961, 0.5)
+roughness = 0.15
+emission_enabled = true
+emission = Color(0.224, 0.898, 0.961, 1)
+emission_energy_multiplier = 0.35
+
+[sub_resource type="BoxShape3D" id="forma_recicladora"]
+size = Vector3(1.76, 1.85, 0.76)
+
+[node name="PuntoVenta" type="Node3D"]
+script = ExtResource("1")
+precios = ExtResource("2")
+
+[node name="CuerpoVisual" type="Node3D" parent="."]
+
+[node name="CuerpoCrema" type="MeshInstance3D" parent="CuerpoVisual"]
+material_override = SubResource("mat_crema")
+
+[node name="PlacaPetroleo" type="MeshInstance3D" parent="CuerpoVisual"]
+material_override = SubResource("mat_petroleo")
+
+[node name="SimboloCian" type="MeshInstance3D" parent="CuerpoVisual"]
+material_override = SubResource("mat_simbolo_cian")
+
+[node name="LuzAmbar" type="MeshInstance3D" parent="CuerpoVisual"]
+material_override = SubResource("mat_luz_ambar")
+
+[node name="InteriorBoca" type="MeshInstance3D" parent="CuerpoVisual"]
+material_override = SubResource("mat_interior")
+
+[node name="TuboCian" type="MeshInstance3D" parent="CuerpoVisual"]
+material_override = SubResource("mat_tubo_cian")
+
+[node name="LuzBoca" type="OmniLight3D" parent="CuerpoVisual"]
+position = Vector3(0.15, 0.86, -0.42)
+light_color = Color(1, 0.722, 0.188, 1)
+light_energy = 0.65
+omni_range = 3.2
+
+[node name="ColisionPuntoVenta" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Forma" type="CollisionShape3D" parent="ColisionPuntoVenta"]
+position = Vector3(0, 0.925, 0.12)
+shape = SubResource("forma_recicladora")

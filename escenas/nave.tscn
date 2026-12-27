@@ -1,6 +1,7 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/nave.gd" id="1"]
+[ext_resource type="PackedScene" path="res://escenas/punto_venta.tscn" id="2"]
 
 [sub_resource type="StandardMaterial3D" id="mat_casco"]
 albedo_color = Color(0.788, 0.753, 0.71, 1)
@@ -90,6 +91,8 @@ shape = SubResource("forma_turbinas")
 
 [node name="PuntoVenta" type="Marker3D" parent="Marcadores"]
 position = Vector3(0, 0, -6.9)
+
+[node name="Recicladora" parent="Marcadores/PuntoVenta" instance=ExtResource("2")]
 
 [node name="EstacionMejora1" type="Marker3D" parent="Marcadores"]
 position = Vector3(3.3, 0, -5.8)
