@@ -46,10 +46,11 @@ func _ready() -> void:
 	if planeta != null:
 		_centro = planeta.global_position
 		_radio_planeta = planeta.get("radio") as float
+	var nave: Node3D = get_tree().get_first_node_in_group("nave_base") as Node3D
 	_mallas_tipos = ConstructorMallas.construir_mallas_tipos(DATOS_RESIDUOS)
 	_almacen.configurar(
 		DATOS_RESIDUOS, _centro, _radio_planeta,
-		cantidad_residuos, semilla, tamano_sector
+		cantidad_residuos, semilla, tamano_sector, nave
 	)
 	_puntos_lejanos.construir(
 		_almacen.registros, _centro, _radio_planeta, radio_detalle

@@ -3,7 +3,9 @@ extends RefCounted
 ## Fuente unica de residuos con indice espacial por sectores.
 
 const Generador = preload("res://scripts/generador_residuos_mundo.gd")
+const Geometria = preload("res://scripts/geometria_planetaria.gd")
 const TipoRegistro = preload("res://scripts/registro_residuo.gd")
+const MARGEN_SOLTADO: float = 0.35
 
 var registros: Array[TipoRegistro] = []
 var datos_tipos: Array[Resource] = []
@@ -11,6 +13,7 @@ var centro := Vector3.ZERO
 var radio_planeta: float = 0.0
 var tamano_sector: float = 40.0
 var _sectores: Dictionary = {}
+var _nave_base: Node3D = null
 
 
 func configurar(
@@ -19,14 +22,16 @@ func configurar(
 	nuevo_radio: float,
 	cantidad: int,
 	semilla: int,
-	nuevo_tamano_sector: float
+	nuevo_tamano_sector: float,
+	nueva_nave: Node3D = null
 ) -> void:
 	datos_tipos = nuevos_datos
 	centro = nuevo_centro
 	radio_planeta = nuevo_radio
 	tamano_sector = nuevo_tamano_sector
+	_nave_base = nueva_nave
 	registros = Generador.generar(
-		datos_tipos, centro, radio_planeta, cantidad, semilla
+		datos_tipos, centro, radio_planeta, cantidad, semilla, _nave_base
 	)
 	_reindexar()
 
@@ -67,12 +72,22 @@ func retirar(id: int) -> bool:
 func devolver_al_suelo(id: int, posicion: Vector3, orientacion: Basis) -> bool:
 	if id < 0 or id >= registros.size():
 		return false
+	var pos_final: Vector3 = posicion
+	var ori_final: Basis = orientacion
+	if _nave_base != null and (_nave_base.call("esta_en_huella", posicion, MARGEN_SOLTADO) as bool):
+		pos_final = _nave_base.call("expulsar_de_huella", posicion, MARGEN_SOLTADO) as Vector3
+		var escala: Vector3 = orientacion.get_scale()
+		ori_final = Geometria.transportar_marco(
+			orientacion,
+			Geometria.vertical(posicion, centro),
+			Geometria.vertical(pos_final, centro)
+		).scaled_local(escala)
 	var registro: TipoRegistro = registros[id]
 	_quitar_de_sector(registro.sector, id)
-	registro.posicion = posicion
-	registro.orientacion = orientacion
+	registro.posicion = pos_final
+	registro.orientacion = ori_final
 	registro.en_suelo = true
-	registro.sector = _clave_sector(posicion)
+	registro.sector = _clave_sector(pos_final)
 	_agregar_a_sector(registro.sector, id)
 	return true
 

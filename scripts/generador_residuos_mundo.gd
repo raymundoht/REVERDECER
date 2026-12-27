@@ -6,6 +6,7 @@ const Geometria = preload("res://scripts/geometria_planetaria.gd")
 const TipoRegistro = preload("res://scripts/registro_residuo.gd")
 const CANTIDAD_CERCA: int = 36
 const PROPORCION_SUELTOS: float = 0.15
+const MARGEN_BASE: float = 0.5
 const ORO: float = 0.61803398875
 
 
@@ -14,7 +15,8 @@ static func generar(
 	centro: Vector3,
 	radio: float,
 	cantidad_solicitada: int,
-	semilla: int
+	semilla: int,
+	nave_base: Node3D = null
 ) -> Array[TipoRegistro]:
 	var cantidad: int = cantidad_solicitada - cantidad_solicitada % 3
 	var generador := RandomNumberGenerator.new()
@@ -27,10 +29,10 @@ static func generar(
 	var cantidad_grupos: int = maxi(48, agrupados / 22)
 	var desfase: float = generador.randf()
 	var centros: Array[Vector3] = _centros_grupos(
-		centro, radio, cantidad_grupos, desfase, generador
+		centro, radio, cantidad_grupos, desfase, generador, nave_base
 	)
 	var posiciones_cercanas: Array[Vector3] = _posiciones_cercanas(
-		centro, radio, generador
+		centro, radio, generador, nave_base
 	)
 	var indices_material: Array[int] = [0, 0, 0]
 	var registros: Array[TipoRegistro] = []
@@ -46,12 +48,10 @@ static func generar(
 			grupo = 0
 		elif id < CANTIDAD_CERCA + agrupados:
 			grupo = 1 + (id - CANTIDAD_CERCA) % cantidad_grupos
-			superficie = _posicion_en_grupo(
-				centros[grupo - 1], centro, radio, generador
-			)
+			superficie = _posicion_en_grupo(centros[grupo - 1], centro, radio, generador)
 		else:
 			superficie = centro + _direccion_aleatoria(generador) * radio
-		superficie = _alejar_del_inicio(superficie, centro, radio)
+		superficie = _alejar_exclusiones(superficie, centro, radio, nave_base)
 		var arriba: Vector3 = Geometria.vertical(superficie, centro)
 		var marco: Basis = Geometria.crear_marco(arriba, Vector3.FORWARD)
 		var giro := Basis(Quaternion(Vector3.UP, generador.randf_range(-PI, PI)))
@@ -67,8 +67,7 @@ static func generar(
 static func _tipos_por_material(datos_tipos: Array[Resource]) -> Dictionary:
 	var resultado: Dictionary = {0: [], 1: [], 2: []}
 	for tipo: int in datos_tipos.size():
-		var material: int = datos_tipos[tipo].material
-		(resultado[material] as Array).append(tipo)
+		(resultado[datos_tipos[tipo].material] as Array).append(tipo)
 	return resultado
 
 
@@ -86,7 +85,8 @@ static func _centros_grupos(
 	radio: float,
 	cantidad: int,
 	desfase: float,
-	generador: RandomNumberGenerator
+	generador: RandomNumberGenerator,
+	nave_base: Node3D
 ) -> Array[Vector3]:
 	var resultado: Array[Vector3] = []
 	var espaciado: float = radio * sqrt(4.0 * PI / float(cantidad))
@@ -98,29 +98,25 @@ static func _centros_grupos(
 		var y: float = 1.0 - 2.0 * (float(indice) + 0.5) / float(cantidad)
 		var radial: float = sqrt(maxf(0.0, 1.0 - y * y))
 		var angulo: float = TAU * fmod(float(indice) * ORO + desfase, 1.0)
-		var base: Vector3 = centro + Vector3(
-			cos(angulo) * radial, y, sin(angulo) * radial
-		) * radio
+		var base: Vector3 = centro + Vector3(cos(angulo) * radial, y, sin(angulo) * radial) * radio
 		var arriba: Vector3 = Geometria.vertical(base, centro)
 		var marco: Basis = Geometria.crear_marco(arriba, Vector3.FORWARD)
-		var direccion_desorden: float = generador.randf_range(-PI, PI)
-		var distancia_desorden: float = sqrt(generador.randf()) * desorden_maximo
-		var tangente: Vector3 = (
-			marco.x * cos(direccion_desorden) + marco.z * sin(direccion_desorden)
-		) * distancia_desorden
-		var movido: Vector3 = Geometria.desplazar_sobre_superficie(
-			base, tangente, centro, radio
-		)
-		resultado.append(
-			base if movido.distance_to(centro_inicio) < 22.0 else movido
-		)
+		var dir_desorden: float = generador.randf_range(-PI, PI)
+		var dist_desorden: float = sqrt(generador.randf()) * desorden_maximo
+		var tangente: Vector3 = (marco.x * cos(dir_desorden) + marco.z * sin(dir_desorden)) * dist_desorden
+		var movido: Vector3 = Geometria.desplazar_sobre_superficie(base, tangente, centro, radio)
+		var elegido: Vector3 = base if movido.distance_to(centro_inicio) < 22.0 else movido
+		if _en_base(nave_base, elegido, 7.5):
+			elegido = nave_base.call("expulsar_de_zona_base", elegido, 8.0) as Vector3
+		resultado.append(elegido)
 	return resultado
 
 
 static func _posiciones_cercanas(
 	centro: Vector3,
 	radio: float,
-	generador: RandomNumberGenerator
+	generador: RandomNumberGenerator,
+	nave_base: Node3D
 ) -> Array[Vector3]:
 	var inicio: Vector3 = centro + Vector3.UP * radio
 	var centro_monton: Vector3 = Geometria.desplazar_sobre_superficie(
@@ -138,7 +134,7 @@ static func _posiciones_cercanas(
 		var candidata: Vector3 = Geometria.desplazar_sobre_superficie(
 			centro_monton, desplazamiento, centro, radio
 		)
-		if _distancia_inicio(candidata, centro, radio) < 2.0:
+		if _distancia_inicio(candidata, centro, radio) < 2.0 or _en_base(nave_base, candidata, MARGEN_BASE):
 			continue
 		var separada: bool = true
 		for ocupada: Vector3 in resultado:
@@ -159,9 +155,7 @@ static func _posicion_en_grupo(
 	var angulo: float = generador.randf_range(-PI, PI)
 	var distancia: float = clampf(absf(generador.randfn(0.0, 2.6)), 0.25, 7.0)
 	var direccion: Vector3 = marco.x * cos(angulo) + marco.z * sin(angulo)
-	return Geometria.desplazar_sobre_superficie(
-		centro_grupo, direccion * distancia, centro, radio
-	)
+	return Geometria.desplazar_sobre_superficie(centro_grupo, direccion * distancia, centro, radio)
 
 
 static func _direccion_aleatoria(generador: RandomNumberGenerator) -> Vector3:
@@ -171,23 +165,25 @@ static func _direccion_aleatoria(generador: RandomNumberGenerator) -> Vector3:
 	return Vector3(cos(angulo) * radial, y, sin(angulo) * radial)
 
 
-static func _alejar_del_inicio(
+static func _alejar_exclusiones(
 	superficie: Vector3,
 	centro: Vector3,
-	radio: float
+	radio: float,
+	nave_base: Node3D
 ) -> Vector3:
-	if _distancia_inicio(superficie, centro, radio) >= 2.0:
-		return superficie
-	var inicio: Vector3 = centro + Vector3.UP * radio
-	return Geometria.desplazar_sobre_superficie(
-		inicio, Vector3.RIGHT * 2.05, centro, radio
-	)
+	var resultado: Vector3 = superficie
+	if _en_base(nave_base, resultado, MARGEN_BASE):
+		resultado = nave_base.call("expulsar_de_zona_base", resultado, MARGEN_BASE) as Vector3
+	if _distancia_inicio(resultado, centro, radio) < 2.0:
+		var inicio: Vector3 = centro + Vector3.UP * radio
+		resultado = Geometria.desplazar_sobre_superficie(inicio, Vector3.LEFT * 2.05, centro, radio)
+	return resultado
 
 
-static func _distancia_inicio(
-	superficie: Vector3,
-	centro: Vector3,
-	radio: float
-) -> float:
+static func _en_base(nave_base: Node3D, punto: Vector3, margen: float) -> bool:
+	return nave_base != null and (nave_base.call("esta_en_zona_base", punto, margen) as bool)
+
+
+static func _distancia_inicio(superficie: Vector3, centro: Vector3, radio: float) -> float:
 	var direccion: Vector3 = Geometria.vertical(superficie, centro)
 	return acos(clampf(direccion.dot(Vector3.UP), -1.0, 1.0)) * radio
