@@ -1,0 +1,44 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/objeto_recogible.gd" id="1"]
+[ext_resource type="Material" path="res://recursos/materiales_residuos/vidrio_fragmentos.tres" id="2"]
+
+[sub_resource type="CylinderMesh" id="fragmento_grande"]
+material = ExtResource("2")
+top_radius = 0.06
+bottom_radius = 0.06
+height = 0.015
+radial_segments = 3
+
+[sub_resource type="CylinderMesh" id="fragmento_mediano"]
+material = ExtResource("2")
+top_radius = 0.052
+bottom_radius = 0.052
+height = 0.014
+radial_segments = 3
+
+[sub_resource type="CylinderMesh" id="fragmento_pequeno"]
+material = ExtResource("2")
+top_radius = 0.043
+bottom_radius = 0.043
+height = 0.012
+radial_segments = 3
+
+[node name="FragmentosVidrio" type="Node3D" groups=["objetos_recogibles"]]
+scale = Vector3(0.8, 1, 0.714286)
+script = ExtResource("1")
+
+[node name="FragmentoGrande" type="MeshInstance3D" parent="."]
+position = Vector3(-0.075, 0, 0.025)
+rotation = Vector3(0, 0.35, 0)
+mesh = SubResource("fragmento_grande")
+
+[node name="FragmentoMediano" type="MeshInstance3D" parent="."]
+position = Vector3(0.025, -0.0005, -0.035)
+rotation = Vector3(0, -0.75, 0)
+mesh = SubResource("fragmento_mediano")
+
+[node name="FragmentoPequeno" type="MeshInstance3D" parent="."]
+position = Vector3(0.09, -0.0015, 0.035)
+rotation = Vector3(0, 1.1, 0)
+mesh = SubResource("fragmento_pequeno")

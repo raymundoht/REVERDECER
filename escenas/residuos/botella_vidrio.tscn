@@ -1,0 +1,51 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/objeto_recogible.gd" id="1"]
+[ext_resource type="Material" path="res://recursos/materiales_residuos/vidrio_botella.tres" id="2"]
+
+[sub_resource type="CylinderMesh" id="cuerpo"]
+material = ExtResource("2")
+top_radius = 0.06
+bottom_radius = 0.06
+height = 0.195
+radial_segments = 16
+
+[sub_resource type="SphereMesh" id="hombros"]
+material = ExtResource("2")
+radius = 0.06
+height = 0.09
+radial_segments = 16
+rings = 8
+
+[sub_resource type="CylinderMesh" id="cuello"]
+material = ExtResource("2")
+top_radius = 0.025
+bottom_radius = 0.03
+height = 0.095
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="labio"]
+material = ExtResource("2")
+top_radius = 0.031
+bottom_radius = 0.031
+height = 0.02
+radial_segments = 12
+
+[node name="BotellaVidrio" type="Node3D" groups=["objetos_recogibles"]]
+script = ExtResource("1")
+
+[node name="Cuerpo" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.075, 0)
+mesh = SubResource("cuerpo")
+
+[node name="Hombros" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.03, 0)
+mesh = SubResource("hombros")
+
+[node name="Cuello" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.105, 0)
+mesh = SubResource("cuello")
+
+[node name="Labio" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.1625, 0)
+mesh = SubResource("labio")

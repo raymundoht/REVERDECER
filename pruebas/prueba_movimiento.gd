@@ -1,5 +1,5 @@
 extends SceneTree
-## Prueba automática del movimiento y la cámara. Desde la carpeta del proyecto:
+## Prueba automatica del movimiento y la camara. Desde la carpeta del proyecto:
 ## godot --headless --fixed-fps 60 --path . --script res://pruebas/prueba_movimiento.gd
 
 var _fallos: int = 0
@@ -12,38 +12,54 @@ func _initialize() -> void:
 func _probar() -> void:
 	var escena: Node = load("res://escenas/principal.tscn").instantiate()
 	root.add_child(escena)
-	var jugador: CharacterBody3D = escena.get_node("Jugador")
-	var pivote: Node3D = jugador.get_node("PivoteCamara")
+	var planeta: Node3D = escena.get_node("Planeta") as Node3D
+	var radio: float = planeta.get("radio") as float
+	var jugador: CharacterBody3D = escena.get_node("Jugador") as CharacterBody3D
+	var pivote: Node3D = jugador.get_node("PivoteCamara") as Node3D
 	await _esperar(30)
-	_comprobar("se apoya en el suelo", jugador.is_on_floor() and absf(jugador.position.y) < 0.05)
+	_comprobar("se apoya en el planeta", absf(jugador.position.length() - radio) < 0.01)
+	_comprobar("su vertical apunta fuera del planeta", jugador.global_basis.y.dot(jugador.position.normalized()) > 0.9999)
 
+	var antes: Vector3 = jugador.position
 	await _pulsar(KEY_W, 60)
-	_comprobar("W avanza unos 5 m en un segundo", jugador.position.z < -4.0 and jugador.position.z > -6.0)
+	var avance: float = _distancia_superficie(antes, jugador.position, radio)
+	_comprobar("W avanza unos 5 m en un segundo", avance > 4.0 and avance < 6.0)
 	await _esperar(30)
 	_comprobar("se detiene al soltar", jugador.velocity.length() < 0.01)
 
-	var antes := jugador.position
-	await _pulsar(KEY_D, 60)
-	_comprobar("D va a la derecha", jugador.position.x > antes.x + 4.0)
-	var frente: Vector3 = -jugador.get_node("Cuerpo").global_basis.z
-	_comprobar("el cuerpo mira hacia donde camina", frente.x > 0.95)
-
-	# Con 600 px a 0.15 grados, la cámara gira 90 grados a la derecha.
-	pivote.girar(Vector2(600, 0))
 	antes = jugador.position
-	await _pulsar(KEY_W, 60)
-	_comprobar("W sigue la dirección de la cámara", jugador.position.x > antes.x + 4.0)
+	var derecha_antes: Vector3 = jugador.global_basis.x
+	await _pulsar(KEY_D, 60)
+	var desplazamiento: Vector3 = jugador.position - antes
+	_comprobar("D va a la derecha local", desplazamiento.dot(derecha_antes) > 4.0)
+	var frente: Vector3 = -jugador.get_node("Cuerpo").global_basis.z
+	_comprobar("el cuerpo mira hacia donde camina", frente.dot(derecha_antes) > 0.95)
 
-	pivote.girar(Vector2(0, 5000))
-	_comprobar("la cámara no baja del límite", is_equal_approx(pivote.rotation_degrees.x, -65.0))
-	pivote.girar(Vector2(0, -5000))
-	_comprobar("la cámara no sube del límite", is_equal_approx(pivote.rotation_degrees.x, 10.0))
+	# Con 600 px a 0.15 grados, la camara gira 90 grados a la derecha.
+	pivote.call("girar", Vector2(600, 0))
+	antes = jugador.position
+	var frente_camara: Vector3 = -pivote.global_basis.z
+	frente_camara -= jugador.global_basis.y * frente_camara.dot(jugador.global_basis.y)
+	frente_camara = frente_camara.normalized()
+	await _pulsar(KEY_W, 60)
+	desplazamiento = jugador.position - antes
+	_comprobar("W sigue la direccion de la camara", desplazamiento.dot(frente_camara) > 4.0)
+
+	pivote.call("girar", Vector2(0, 5000))
+	_comprobar("la camara no baja del limite", is_equal_approx(pivote.get("inclinacion_grados") as float, -65.0))
+	pivote.call("girar", Vector2(0, -5000))
+	_comprobar("la camara no sube del limite", is_equal_approx(pivote.get("inclinacion_grados") as float, 10.0))
 
 	await _pulsar(KEY_W, 420)
-	_comprobar("no se cae por el borde", jugador.position.x < 20.0 and jugador.position.x > 19.0 and jugador.is_on_floor())
+	_comprobar("puede seguir caminando sin bordes", absf(jugador.position.length() - radio) < 0.01)
+	_comprobar("el marco sigue alineado tras caminar", jugador.global_basis.y.dot(jugador.position.normalized()) > 0.9999)
 
 	print("RESULTADO: ", "todo correcto" if _fallos == 0 else "%d fallos" % _fallos)
 	quit(_fallos)
+
+
+func _distancia_superficie(a: Vector3, b: Vector3, radio: float) -> float:
+	return acos(clampf(a.normalized().dot(b.normalized()), -1.0, 1.0)) * radio
 
 
 func _pulsar(tecla: Key, cuadros: int) -> void:
@@ -60,7 +76,7 @@ func _tecla(tecla: Key, pulsada: bool) -> void:
 
 
 func _esperar(cuadros: int) -> void:
-	for i in cuadros:
+	for cuadro: int in cuadros:
 		await physics_frame
 
 

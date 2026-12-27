@@ -1,0 +1,45 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/objeto_recogible.gd" id="1"]
+[ext_resource type="Material" path="res://recursos/materiales_residuos/vidrio_frasco.tres" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="interior_material"]
+transparency = 1
+albedo_color = Color(0.12, 0.32, 0.27, 0.45)
+roughness = 0.1
+
+[sub_resource type="CylinderMesh" id="cuerpo"]
+material = ExtResource("2")
+top_radius = 0.09
+bottom_radius = 0.082
+height = 0.18
+radial_segments = 16
+
+[sub_resource type="CylinderMesh" id="labio"]
+material = ExtResource("2")
+top_radius = 0.096
+bottom_radius = 0.096
+height = 0.015
+radial_segments = 16
+
+[sub_resource type="CylinderMesh" id="abertura"]
+material = SubResource("interior_material")
+top_radius = 0.078
+bottom_radius = 0.078
+height = 0.002
+radial_segments = 16
+
+[node name="FrascoVidrio" type="Node3D" groups=["objetos_recogibles"]]
+script = ExtResource("1")
+
+[node name="Cuerpo" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.0075, 0)
+mesh = SubResource("cuerpo")
+
+[node name="LabioSinTapa" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.09, 0)
+mesh = SubResource("labio")
+
+[node name="Abertura" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.098, 0)
+mesh = SubResource("abertura")

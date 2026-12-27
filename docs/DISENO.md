@@ -1,6 +1,6 @@
 # Diseño
 
-Fuente: `Proyecto_Reverdecer.pdf`, v0.1, diciembre de 2026. Las cifras son valores de prueba.
+Fuente: `Proyecto_Reverdecer.pdf`, v0.1, más los cambios pedidos el 2026-12-26 (secciones 3, 4 y 6), que tienen prioridad sobre el PDF. Las cifras son valores de prueba.
 
 ## 1. Idea
 Una antigua colonia convirtió un planeta en basurero y lo abandonó. El jugador, un pequeño astronauta, lo restaura hasta que vuelva a ser habitable.
@@ -38,10 +38,28 @@ Una antigua colonia convirtió un planeta en basurero y lo abandonó. El jugador
 | Imán | 150 |
 | Robot | 750 |
 
+### Herramientas de la primera versión
+Se compran en las estaciones de mejora, junto a la nave.
+
+1. **Pinza:** herramienta principal, desde el inicio. Recoge un objeto a la vez.
+2. **Aspiradora:** aspira varios residuos cercanos.
+3. **Carrito pequeño con cepillos debajo:** el jugador lo conduce y limpia a su paso. Es más rápido que correr.
+4. **Robots:** 6 en todo el planeta. Exploran solos, recogen y regresan a la nave.
+
+Velocidades de prueba: caminar 5 m/s, correr 8 m/s, carrito 14 m/s.
+
 **Regla:** la primera mejora llega pronto. Las siguientes se sienten útiles y no obligan a repetir la misma acción durante horas.
 
 ## 4. Mundo
-Mapa por regiones, no un planeta continuo.
+El primer mapa es un **planeta esférico pequeño** que se recorre completo a pie.
+
+- **Tamaño:** dar la vuelta en línea recta lleva unos 7.5 minutos caminando a 5 m/s. Son 2250 m de circunferencia y 358 m de radio.
+- **Zoom:** la rueda del ratón aleja la cámara hasta ver el planeta entero.
+- **Residuos:** repartidos por toda la superficie.
+- **Base:** la nave espacial en la que llega el jugador. Ahí se vende, se mejora y regresan los robots.
+- **Futuro:** nuevos mapas, cada vez más grandes. El radio debe ser un dato configurable.
+
+Regiones previstas por el PDF, que pasan a ser zonas de este planeta o de los siguientes:
 
 1. **Valle de aterrizaje:** latas, cajas y plásticos. Tutorial y taller inicial.
 2. **Cementerio de naves:** chatarra pesada; desbloquea imanes y herramientas industriales.
@@ -61,18 +79,18 @@ Mapa por regiones, no un planeta continuo.
 - **Interfaz discreta:** capacidad de mochila, créditos y progreso de zona.
 
 ## 6. Alcance del MVP
-**Incluye:** 1 parcela, 3 materiales, 1 herramienta, 1 mochila, 1 tienda, 3 mejoras, guardado y transición visual al limpiar.
+**Incluye:** 1 planeta pequeño, 3 materiales, la nave como base, estaciones de mejora, mochila, pinza, aspiradora, carrito, 6 robots, guardado y transición visual al limpiar.
 
-**Se deja para después:** multijugador, planeta continuo, vehículos complejos, físicas avanzadas, clima y cientos de robots simultáneos.
+**Se deja para después:** multijugador, más planetas, otros vehículos, físicas avanzadas, clima y robots en gran número.
 
-**Criterio para avanzar:** en una prueba de 15-20 minutos, el jugador limpia una parcela, compra al menos dos mejoras y percibe una transformación visible sin explicaciones constantes.
+**Criterio para avanzar:** en una prueba de 15-20 minutos, el jugador limpia una zona, compra al menos dos mejoras y percibe una transformación visible sin explicaciones constantes.
 
 ## 7. Nombre
 La portada y el repositorio usan **Reverdecer**; la última página elige provisionalmente **Scrapseed**. Otras opciones: Planet Reclaim, Little Green World y Second Orbit. Antes de decidir hay que comprobar disponibilidad comercial y en Steam.
 
 ## 8. Sin definir en el PDF
 - Controles concretos y soporte para mando.
-- Las 3 mejoras del MVP. El imán podría contar como segunda herramienta, y el MVP solo admite una.
+- Precio y orden de las herramientas nuevas. El imán queda sin fecha.
 - Mecánica exacta de clasificación y consecuencia de equivocarse.
-- Tamaño de la parcela y cantidad de residuos.
+- Cantidad final de residuos en el planeta.
 - Sistemas operativos de PC, idiomas, precio y fecha de salida.

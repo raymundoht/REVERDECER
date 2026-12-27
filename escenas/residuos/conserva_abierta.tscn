@@ -1,0 +1,45 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/objeto_recogible.gd" id="1"]
+[ext_resource type="Material" path="res://recursos/materiales_residuos/metal_conserva.tres" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="interior_material"]
+albedo_color = Color(0.48, 0.5, 0.53, 1)
+metallic = 0.45
+roughness = 0.42
+
+[sub_resource type="CylinderMesh" id="cuerpo"]
+material = ExtResource("2")
+top_radius = 0.105
+bottom_radius = 0.105
+height = 0.1425
+radial_segments = 16
+
+[sub_resource type="CylinderMesh" id="interior"]
+material = SubResource("interior_material")
+top_radius = 0.092
+bottom_radius = 0.092
+height = 0.003
+radial_segments = 16
+
+[sub_resource type="CylinderMesh" id="tapa"]
+material = ExtResource("2")
+top_radius = 0.094
+bottom_radius = 0.094
+height = 0.006
+radial_segments = 16
+
+[node name="ConservaAbierta" type="Node3D" groups=["objetos_recogibles"]]
+script = ExtResource("1")
+
+[node name="Cuerpo" type="MeshInstance3D" parent="."]
+mesh = SubResource("cuerpo")
+
+[node name="InteriorOscuro" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.073, 0)
+mesh = SubResource("interior")
+
+[node name="TapaDoblada" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.055, -0.07)
+rotation = Vector3(-0.35, 0, 0)
+mesh = SubResource("tapa")

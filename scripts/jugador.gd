@@ -1,34 +1,100 @@
 class_name Jugador
 extends CharacterBody3D
-## Mueve al personaje en la dirección hacia la que mira la cámara.
+## Mueve al personaje sobre la esfera con gravedad y marco local transportado.
+
+const Geometria = preload("res://scripts/geometria_planetaria.gd")
 
 @export var velocidad: float = 5.0
 @export var aceleracion: float = 30.0
-## Rapidez con la que el cuerpo gira hacia donde camina.
 @export var velocidad_giro: float = 12.0
+@export var gravedad: float = 9.8
 
-var _gravedad: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+var _planeta: Node3D = null
+var _velocidad_tangencial := Vector3.ZERO
+var _angulo_cuerpo: float = 0.0
 
 @onready var _cuerpo: Node3D = $Cuerpo
 @onready var _camara: Node3D = $PivoteCamara
 
 
+func _ready() -> void:
+	_buscar_planeta()
+	if _planeta != null:
+		establecer_en_vertical(Vector3.UP)
+
+
 func _physics_process(delta: float) -> void:
+	if _planeta == null:
+		_buscar_planeta()
+		return
+	var centro: Vector3 = _planeta.global_position
+	var arriba: Vector3 = Geometria.vertical(global_position, centro)
+	up_direction = arriba
 	var entrada := Input.get_vector(
 		"mover_izquierda", "mover_derecha", "mover_adelante", "mover_atras"
 	)
-	var direccion := Vector3(entrada.x, 0.0, entrada.y).rotated(Vector3.UP, _camara.rotation.y)
-
-	var horizontal := Vector3(velocity.x, 0.0, velocity.z)
-	horizontal = horizontal.move_toward(direccion * velocidad, aceleracion * delta)
-	velocity.x = horizontal.x
-	velocity.z = horizontal.z
-	if not is_on_floor():
-		velocity.y -= _gravedad * delta
-
+	var derecha: Vector3 = _proyectar_tangente(_camara.global_basis.x, arriba)
+	var atras: Vector3 = _proyectar_tangente(_camara.global_basis.z, arriba)
+	var direccion: Vector3 = derecha * entrada.x + atras * entrada.y
 	if not direccion.is_zero_approx():
-		var angulo := atan2(-direccion.x, -direccion.z)
-		var peso := minf(velocidad_giro * delta, 1.0)
-		_cuerpo.rotation.y = lerp_angle(_cuerpo.rotation.y, angulo, peso)
-
+		direccion = direccion.normalized()
+	_velocidad_tangencial = _velocidad_tangencial.move_toward(
+		direccion * velocidad, aceleracion * delta
+	)
+	_actualizar_giro_cuerpo(direccion, delta)
+	velocity = _velocidad_tangencial - arriba * gravedad * delta
 	move_and_slide()
+	var nueva_vertical: Vector3 = Geometria.vertical(global_position, centro)
+	global_position = Geometria.proyectar(
+		global_position, centro, _radio_planeta()
+	)
+	global_basis = Geometria.transportar_marco(global_basis, arriba, nueva_vertical)
+	_velocidad_tangencial = Geometria.transportar_vector(
+		velocity - nueva_vertical * velocity.dot(nueva_vertical), arriba, nueva_vertical
+	)
+	velocity = _velocidad_tangencial
+
+
+func establecer_en_vertical(vertical_local: Vector3) -> void:
+	if _planeta == null:
+		_buscar_planeta()
+	if _planeta == null:
+		return
+	var arriba: Vector3 = vertical_local.normalized()
+	var frente: Vector3 = -global_basis.z
+	global_basis = Geometria.crear_marco(arriba, frente)
+	global_position = _planeta.global_position + arriba * _radio_planeta()
+	_velocidad_tangencial = Vector3.ZERO
+	velocity = Vector3.ZERO
+	up_direction = arriba
+
+
+func vertical_local() -> Vector3:
+	return Geometria.vertical(global_position, _centro_planeta())
+
+
+func _actualizar_giro_cuerpo(direccion: Vector3, delta: float) -> void:
+	if not direccion.is_zero_approx():
+		var direccion_local: Vector3 = global_basis.inverse() * direccion
+		var objetivo: float = atan2(-direccion_local.x, -direccion_local.z)
+		_angulo_cuerpo = lerp_angle(
+			_angulo_cuerpo, objetivo, minf(velocidad_giro * delta, 1.0)
+		)
+	_cuerpo.basis = Basis(Quaternion(Vector3.UP, _angulo_cuerpo))
+
+
+func _proyectar_tangente(vector: Vector3, arriba: Vector3) -> Vector3:
+	var tangente: Vector3 = vector - arriba * vector.dot(arriba)
+	return Vector3.ZERO if tangente.is_zero_approx() else tangente.normalized()
+
+
+func _buscar_planeta() -> void:
+	_planeta = get_tree().get_first_node_in_group("planeta") as Node3D
+
+
+func _centro_planeta() -> Vector3:
+	return _planeta.global_position if _planeta != null else Vector3.ZERO
+
+
+func _radio_planeta() -> float:
+	return _planeta.get("radio") as float

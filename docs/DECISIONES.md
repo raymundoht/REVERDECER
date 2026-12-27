@@ -2,6 +2,12 @@
 
 Una entrada por decisión, la más reciente arriba. No se borran: si algo cambia, se añade otra.
 
+## 2026-12-26: Planeta esférico completo en la primera versión
+Lo pidió la persona usuaria y sustituye a la parcela plana del PDF. También entran la aspiradora, el carrito y 6 robots. La primera versión crece bastante, así que se construye por etapas jugables: planeta, residuos, base, economía y herramientas.
+
+- 7.5 minutos por vuelta se miden caminando a 5 m/s: radio de 358 m, configurable.
+- Con miles de residuos, los lejanos se dibujan agrupados y solo los cercanos son objetos individuales.
+
 ## 2026-12-26: Reverdecer como nombre de trabajo
 Es el nombre del repositorio. El definitivo queda pendiente.
 

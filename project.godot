@@ -221,7 +221,6 @@ liberar_raton={
 [layer_names]
 
 3d_physics/layer_1="mundo"
-3d_physics/layer_2="limites"
 
 [rendering]
 
