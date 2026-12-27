@@ -34,7 +34,7 @@ Actualizado: 2026-12-26. **Aquí se controla todo el proyecto:** cada pedido nue
 ## Siguiente tarea
 1. En curso: **1.7** Relieve.
 2. Después, a la vez si hay cuota: **1.9** Interior de la nave y **1.10** Formaciones del terreno.
-3. Luego: **1.11** Objetos que ruedan, **1.12** Suelo y basura y **2.4** Comprar mejoras.
+3. Luego: **1.11** Objetos que ruedan, **1.12** Suelo y basura, **1.13** Cielo y **2.4** Comprar mejoras.
 
 ## Etapas de la primera versión
 Cada punto está pensado para una sesión.
@@ -55,9 +55,10 @@ Cada punto está pensado para una sesión.
 - [ ] 1.9 Interior de la nave: puertas automáticas, puesto de venta dentro y lugares para los demás (después de 1.7 y 2.3)
 - [ ] 1.10 Formaciones del terreno como en las láminas del valle (`docs/ESTILO.md`): rocas, riscos, picos con cresta y arcos de tierra que se puedan cruzar por debajo, para que no parezcan lomas lisas. Incluye una formación reconocible a la vista al empezar (después de 1.7)
 - [ ] 1.11 Objetos con peso: al soltarlos caen, ruedan un poco cuesta abajo según su forma y la pendiente, y se quedan quietos. Vale para la pinza y el inventario (después de 1.7)
-- [ ] 1.12 Suelo y basura (después de 1.10). El cielo, la luz y la niebla se quedan como están
+- [ ] 1.12 Suelo y basura (después de 1.10). La luz y la niebla se quedan como están
   - Suelo sucio: tierra naranja con manchas ocres, rojizas y moradas, piedritas, grietas y arbustos de coral
   - Basura: unos 12 basureros enormes que se noten de lejos y poca basura suelta entre ellos; siguen siendo 6000 objetos y todos se pueden recoger. Alguno queda cerca de la nave para empezar
+- [ ] 1.13 Cielo: desde el suelo se ven otros planetas, uno con anillos, sobre el cielo violeta actual. Al alejar el zoom, el cielo pasa poco a poco a espacio oscuro lleno de estrellas, con el planeta completo en medio
 
 ### 2. Economía y herramientas
 - [x] 2.1 Mochila de 12 objetos y su indicador
