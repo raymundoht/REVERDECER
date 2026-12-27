@@ -3,7 +3,7 @@
 Actualizado: 2026-12-26. **Aquí se controla todo el proyecto:** cada pedido nuevo se anota en este archivo antes de programarlo. `[x]` hecho y en GitHub, `[~]` en curso, `[ ]` pendiente.
 
 ## Ahora
-**Tareas 1.6 a 1.8 y 2.1 a 2.3 terminadas. En espera de luz verde de la persona usuaria para seguir.** El jugador llega junto a su nave, recoge con E, guarda hasta 12 objetos en la mochila y suelta el último con Q. Hay 6000 residuos repartidos por un planeta con montañas, mesetas y cañones. En la recicladora de la nave vende todo con F o lo guarda en la nave con G. Con I abre el inventario: ve cada objeto, para qué sirve, y puede soltarlo, guardarlo o venderlo por separado. Todavía no hay nada que comprar.
+**Tareas 1.6 a 1.8 y 2.1 a 2.3 terminadas.** El jugador llega junto a su nave, recoge con E, guarda hasta 12 objetos en la mochila y suelta el último con Q. Hay 6000 residuos repartidos por un planeta con montañas, mesetas y cañones. En la recicladora de la nave vende todo con F o lo guarda en la nave con G. Con I abre el inventario: ve cada objeto, para qué sirve, y puede soltarlo, guardarlo o venderlo por separado. Todavía no hay nada que comprar.
 
 - `escenas/principal.tscn`: escena que se ejecuta, con planeta, luz y cielo que siguen la vertical local, y `ResiduosMundo` (sin parcela).
 - `escenas/planeta.tscn`, `scripts/planeta.gd` y `scripts/generador_malla_planeta.gd`: planeta de 358 m de radio medio y malla en trozos.
@@ -33,8 +33,8 @@ Actualizado: 2026-12-26. **Aquí se controla todo el proyecto:** cada pedido nue
 - Codex implementa y Gemini analiza imágenes; Gemini también programa cuando Codex agota su límite. Claude da instrucciones, reparte el trabajo y revisa.
 
 ## Siguiente tarea
-1. A la vez si hay cuota: **1.9** Interior de la nave y **1.10** Formaciones del terreno.
-2. Luego: **1.11** Objetos que ruedan, **1.12** Suelo y basura, **1.13** Cielo y **2.4** Comprar mejoras.
+1. En curso, a la vez: **1.9** Interior de la nave, **1.10** Formaciones del terreno y **1.11** Objetos que ruedan.
+2. Luego: **1.12** Suelo y basura, **1.13** Cielo y **2.4** Comprar mejoras.
 
 ## Etapas de la primera versión
 Cada punto está pensado para una sesión.
@@ -52,9 +52,9 @@ Cada punto está pensado para una sesión.
 - [x] 1.6 Nave espacial como base y punto de llegada
 - [x] 1.7 Relieve: 20 montañas, mesetas y 3 cañones; llano junto a la nave y en los 4 sitios de las tiendas. De cerca aún parecen lomas lisas: se mejora en 1.10
 - [x] 1.8 Astronauta parecido al de las láminas, con animación (formas básicas; se sigue puliendo con el modelo final en 6.3)
-- [ ] 1.9 Interior de la nave: puertas automáticas, puesto de venta dentro y lugares para los demás (después de 1.7 y 2.3)
-- [ ] 1.10 Formaciones del terreno como en las láminas del valle (`docs/ESTILO.md`): rocas, riscos, picos con cresta y arcos de tierra que se puedan cruzar por debajo, para que no parezcan lomas lisas. Incluye una formación reconocible a la vista al empezar (después de 1.7)
-- [ ] 1.11 Objetos con peso: al soltarlos caen, ruedan un poco cuesta abajo según su forma y la pendiente, y se quedan quietos. Vale para la pinza y el inventario (después de 1.7)
+- [~] 1.9 Interior de la nave: puertas automáticas, puesto de venta dentro y lugares para los demás (después de 1.7 y 2.3)
+- [~] 1.10 Formaciones del terreno como en las láminas del valle (`docs/ESTILO.md`): rocas, riscos, picos con cresta y arcos de tierra que se puedan cruzar por debajo, para que no parezcan lomas lisas. Incluye una formación reconocible a la vista al empezar (después de 1.7)
+- [~] 1.11 Objetos con peso: al soltarlos caen, ruedan un poco cuesta abajo según su forma y la pendiente, y se quedan quietos. Vale para la pinza y el inventario (después de 1.7)
 - [ ] 1.12 Suelo y basura (después de 1.10). La luz y la niebla se quedan como están
   - Suelo sucio: tierra naranja con manchas ocres, rojizas y moradas, piedritas, grietas y arbustos de coral
   - Basura: unos 12 basureros enormes que se noten de lejos y poca basura suelta entre ellos; siguen siendo 6000 objetos y todos se pueden recoger. Alguno queda cerca de la nave para empezar
