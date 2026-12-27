@@ -9,3 +9,6 @@ nombre = "Botella PET aplastada"
 material = 2
 escena = ExtResource("2")
 altura_apoyo = 0.03
+facilidad_rodar = 0.1
+rebote = 0.1
+radio_rodadura = 0.02

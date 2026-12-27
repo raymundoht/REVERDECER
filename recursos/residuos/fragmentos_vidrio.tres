@@ -9,3 +9,6 @@ nombre = "Fragmentos de vidrio"
 material = 1
 escena = ExtResource("2")
 altura_apoyo = 0.0075
+facilidad_rodar = 0.1
+rebote = 0.1
+radio_rodadura = 0.02

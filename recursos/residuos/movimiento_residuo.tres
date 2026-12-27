@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="DatosMovimientoResiduo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/datos_movimiento_residuo.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+gravedad = 9.8
+impulso_inicial = 0.6
+velocidad_maxima_rodar = 3.6
+friccion_minima = 0.7
+friccion_por_forma = 2.0
+friccion_final = 10.0
+inicio_frenado = 2.1
+tiempo_maximo = 4.0
+velocidad_reposo = 0.055
+tiempo_minimo = 0.15
+amortiguacion_rebote = 0.65
+retencion_tangencial_minima = 0.1
+velocidad_minima_rebote = 0.35
+rebotes_maximos = 2
+margen_colision = 0.025
+margen_zona = 0.35
+radio_busqueda_segura = 24.0
+paso_busqueda_segura = 0.75
+direcciones_busqueda = 16
+maximo_en_movimiento = 12

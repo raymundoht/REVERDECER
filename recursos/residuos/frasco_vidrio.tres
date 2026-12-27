@@ -9,3 +9,6 @@ nombre = "Frasco de vidrio"
 material = 1
 escena = ExtResource("2")
 altura_apoyo = 0.0975
+facilidad_rodar = 0.85
+rebote = 0.3
+radio_rodadura = 0.055

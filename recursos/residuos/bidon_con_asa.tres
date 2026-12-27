@@ -10,3 +10,6 @@ nombre_visible = "Bidón con asa"
 material = 2
 escena = ExtResource("2")
 altura_apoyo = 0.195
+facilidad_rodar = 0.05
+rebote = 0.2
+radio_rodadura = 0.05

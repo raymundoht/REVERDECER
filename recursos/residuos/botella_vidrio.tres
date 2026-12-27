@@ -9,3 +9,6 @@ nombre = "Botella de vidrio"
 material = 1
 escena = ExtResource("2")
 altura_apoyo = 0.1725
+facilidad_rodar = 0.9
+rebote = 0.4
+radio_rodadura = 0.06

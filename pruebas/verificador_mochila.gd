@@ -13,6 +13,27 @@ static func contar_en_suelo(mundo: Node3D) -> int:
 	return total
 
 
+static func contar_en_movimiento(mundo: Node3D) -> int:
+	var arbol: SceneTree = mundo.get_tree() if mundo != null else null
+	var gestor: Node3D = arbol.get_first_node_in_group("gestor_residuos_sueltos") as Node3D if arbol != null else null
+	if gestor == null:
+		return 0
+	return gestor.call("contar_en_movimiento") as int
+static func esperar_asentado(arbol: SceneTree, mundo: Node3D, id: int, max_cuadros: int = 250) -> bool:
+	var registros: Array = mundo.call("obtener_registros") as Array
+	for _cuadro: int in max_cuadros:
+		if (registros[id] as RefCounted).get("en_suelo") as bool:
+			return true
+		await arbol.physics_frame
+	return (registros[id] as RefCounted).get("en_suelo") as bool
+static func esperar_sin_movimiento(arbol: SceneTree, mundo: Node3D, max_cuadros: int = 250) -> bool:
+	for _cuadro: int in max_cuadros:
+		if contar_en_movimiento(mundo) == 0:
+			return true
+		await arbol.physics_frame
+	return contar_en_movimiento(mundo) == 0
+
+
 static func invariante_conservacion(
 	mundo: Node3D,
 	mochila: Node,
@@ -39,7 +60,7 @@ static func invariante_conservacion(
 			return false
 	if escena.get_nodes_in_group("objetos_recogibles").size() != en_pinza:
 		return false
-	return contar_en_suelo(mundo) + ids_mochila.size() + en_pinza == total_esperado
+	return contar_en_suelo(mundo) + ids_mochila.size() + en_pinza + contar_en_movimiento(mundo) == total_esperado
 
 
 static func interfaz_sin_bloqueo_raton(interfaz: Node) -> bool:

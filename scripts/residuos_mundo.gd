@@ -4,6 +4,8 @@ extends Node3D
 
 const Almacen = preload("res://scripts/almacen_residuos.gd")
 const ConstructorMallas = preload("res://scripts/constructor_mallas_residuos.gd")
+const GestorEscena = preload("res://escenas/gestor_residuos_sueltos.tscn")
+
 const SectorVisual = preload("res://scripts/sector_residuos_visual.gd")
 const PuntosLejanos = preload("res://scripts/puntos_residuos_lejanos.gd")
 const TipoRegistro = preload("res://scripts/registro_residuo.gd")
@@ -55,6 +57,8 @@ func _ready() -> void:
 	)
 	var radio_max: float = _planeta.call("radio_maximo") as float if (_planeta != null and _planeta.has_method("radio_maximo")) else _radio_planeta
 	_puntos_lejanos.construir(_almacen.registros, _centro, radio_max, radio_detalle, _planeta)
+	var gestor: Node3D = GestorEscena.instantiate() as Node3D
+	add_child(gestor)
 	_actualizar_vista(true)
 	tiempo_generacion_ms = Time.get_ticks_msec() - inicio_ms
 

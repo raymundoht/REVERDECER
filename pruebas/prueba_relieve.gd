@@ -6,6 +6,7 @@ const TipoDatosRelieve = preload("res://scripts/datos_relieve.gd")
 const VerifPlaneta = preload("res://pruebas/verificador_planeta.gd")
 const VerifMalla = preload("res://pruebas/verificador_malla_relieve.gd")
 const Verif = preload("res://pruebas/verificador_relieve.gd")
+const VerifMochila = preload("res://pruebas/verificador_mochila.gd")
 
 var _fallos: int = 0
 
@@ -102,6 +103,7 @@ func _probar_residuos_y_puntos(planeta: Node3D, jugador: CharacterBody3D, mundo:
 	jugador.call("establecer_en_vertical", Verif.buscar_direccion(planeta, "ladera"))
 	await _esperar(2)
 	pinza.call("soltar_ultimo")
+	await VerifMochila.esperar_asentado(self, mundo, botella.get("id") as int)
 	var pos_s: Vector3 = botella.get("posicion") as Vector3
 	var m_s: Dictionary = planeta.call("muestrear_superficie", pos_s) as Dictionary
 	var norm_s: Vector3 = m_s["normal"] as Vector3

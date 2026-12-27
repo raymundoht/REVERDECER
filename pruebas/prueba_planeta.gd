@@ -4,6 +4,7 @@ extends SceneTree
 
 const Geometria = preload("res://scripts/geometria_planetaria.gd")
 const VerificadorPlaneta = preload("res://pruebas/verificador_planeta.gd")
+const VerifMochila = preload("res://pruebas/verificador_mochila.gd")
 const RADIO_ESPERADO: float = 358.0
 const VELOCIDAD: float = 5.0
 var _fallos: int = 0
@@ -159,6 +160,7 @@ func _probar_pinza_inferior(escena: Node, planeta: Node3D, jugador: CharacterBod
 	pinza.call("interactuar")
 	_comprobar("recoge en la cara inferior", punto.get_child_count() == 1 and not (registro.get("en_suelo") as bool))
 	pinza.call("soltar_ultimo")
+	await VerifMochila.esperar_asentado(self, mundo, id)
 	_comprobar("suelta en la cara inferior", punto.get_child_count() == 0 and (registro.get("en_suelo") as bool))
 	var pos_fin: Vector3 = registro.get("posicion") as Vector3
 	var m_fin: Dictionary = planeta.call("muestrear_superficie", pos_fin) as Dictionary

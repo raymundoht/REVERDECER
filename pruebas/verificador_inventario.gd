@@ -54,7 +54,7 @@ static func invariante_6000(mundo: Node3D, mochila: Node, pinza: Node3D, registr
 		return false
 	if (almacen_nave.call("total") as int) < ids_guardados.size():
 		return false
-	return VerifMochila.contar_en_suelo(mundo) + en_pinza + ids_mochila.size() + ids_vendidos.size() + ids_guardados.size() == total_esperado
+	return VerifMochila.contar_en_suelo(mundo) + en_pinza + ids_mochila.size() + ids_vendidos.size() + ids_guardados.size() + VerifMochila.contar_en_movimiento(mundo) == total_esperado
 
 
 static func casillas_coinciden(ventana: Node, mochila: Node, mundo: Node3D) -> bool:

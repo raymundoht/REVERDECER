@@ -89,6 +89,7 @@ func _probar_casillas_detalle_y_soltar_medio() -> void:
 	var det_ok: bool = Verif.detalle_valido(_n["ventana"], _n["mundo"], id_m) and not (vista.call("puede_reciclar_seleccionado") as bool)
 	var no_lejos: bool = not ((_n["ventana"].call("guardar_seleccionado") as Dictionary).get("guardado", false) as bool) and not ((_n["ventana"].call("vender_seleccionado") as Dictionary).get("vendido", false) as bool)
 	var solto: bool = _n["ventana"].call("soltar_seleccionado") as bool
+	await VerifMochila.esperar_asentado(self, _n["mundo"], id_m)
 	var ids_esp: Array = ids_ini.duplicate()
 	ids_esp.remove_at(2)
 	var tras_ok: bool = Verif.apoyado_en_suelo(_n["mundo"], id_m, _n["planeta"]) and (_n["mochila"].call("obtener_ids") as Array) == ids_esp and Verif.casillas_coinciden(_n["ventana"], _n["mochila"], _n["mundo"])
@@ -152,16 +153,18 @@ func _probar_almacen_lejos_y_40() -> void:
 func _probar_acciones_rapidas() -> void:
 	await _recoger_lote(VerifVenta.buscar_lote_por_materiales(_n["mundo"], {0: 2, 1: 2, 2: 2}))
 	await _ubicar_en_punto(Vector3(0.0, 0.0, -1.8))
-	var ok: bool = Verif.probar_doble_accion_mismo_id(_n["jugador"], _n["mochila"], _n["planeta"], _n["mundo"], _n["interaccion"]) and _invariante()
+	var doble: bool = Verif.probar_doble_accion_mismo_id(_n["jugador"], _n["mochila"], _n["planeta"], _n["mundo"], _n["interaccion"])
+	var ok: bool = doble and _invariante()
 	var extras: Array[RefCounted] = VerifVenta.buscar_lote_por_materiales(_n["mundo"], {1: 2})
 	for idx: int in 2:
 		VerifMochila.colocar_delante(_n["mundo"], extras[idx], _n["jugador"], _n["planeta"], 1.0)
 		await _esperar(2)
 		await _mantener(KEY_E, 1)
 		await _mantener(KEY_G if idx == 0 else KEY_I, 1)
-		ok = ok and (_n["pinza"].call("esta_sujetando") as bool if idx == 0 else (_n["ventana"].call("esta_abierta") as bool)) and _invariante()
+		var id_recogido: int = _n["pinza"].call("id_sujeto") as int
+		ok = ok and id_recogido >= 0 and (_n["pinza"].call("esta_sujetando") as bool if idx == 0 else (_n["ventana"].call("esta_abierta") as bool)) and _invariante()
 		await _esperar(18)
-		ok = ok and (_n["mochila"].call("contiene", extras[idx].get("id") as int) as bool) and _invariante()
+		ok = ok and (_n["mochila"].call("contiene", id_recogido) as bool) and _invariante()
 	ok = ok and Verif.casillas_coinciden(_n["ventana"], _n["mochila"], _n["mundo"])
 	for tecla: Key in [KEY_I, KEY_I, KEY_ESCAPE, KEY_I, KEY_ESCAPE, KEY_G, KEY_G, KEY_F, KEY_G]:
 		_tecla(tecla, true)
@@ -200,7 +203,7 @@ func _probar_soltar_en_ladera() -> void:
 	var id_s: int = ids_antes[0] as int
 	var sel_ok: bool = (vista.call("seleccionar_casilla", 0) as bool)
 	var solto: bool = (ventana.call("soltar_seleccionado") as bool) and sel_ok
-	await _esperar(4)
+	await VerifMochila.esperar_asentado(self, mundo, id_s)
 	await _pulsar(KEY_ESCAPE)
 	var reg: RefCounted = (mundo.call("obtener_registros") as Array)[id_s] as RefCounted
 	var pos: Vector3 = reg.get("posicion") as Vector3

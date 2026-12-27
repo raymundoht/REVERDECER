@@ -9,3 +9,6 @@ nombre = "Lata azul aplastada"
 material = 0
 escena = ExtResource("2")
 altura_apoyo = 0.024
+facilidad_rodar = 0.05
+rebote = 0.2
+radio_rodadura = 0.035

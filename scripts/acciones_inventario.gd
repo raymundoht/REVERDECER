@@ -36,16 +36,20 @@ static func soltar_objeto(
 	var centro: Vector3 = planeta.global_position
 	var origen_soltado: Vector3 = _punto_soltado(jugador)
 	var dir_destino: Vector3 = Geometria.vertical(origen_soltado, centro)
-	var posicion: Vector3 = planeta.call("punto_superficie", dir_destino, datos.altura_apoyo) as Vector3 if planeta.has_method("punto_superficie") else centro + dir_destino * ((planeta.get("radio") as float) + datos.altura_apoyo)
-	var arriba_destino: Vector3 = planeta.call("normal_en_direccion", dir_destino) as Vector3 if planeta.has_method("normal_en_direccion") else Geometria.vertical(posicion, centro)
+	var posicion_suelo: Vector3 = planeta.call("punto_superficie", dir_destino, datos.altura_apoyo) as Vector3
+	var arriba_destino: Vector3 = planeta.call("normal_en_direccion", dir_destino) as Vector3
 	var dir_origen: Vector3 = Geometria.vertical(registro.posicion, centro)
-	var normal_origen: Vector3 = planeta.call("normal_en_direccion", dir_origen) as Vector3 if planeta.has_method("normal_en_direccion") else dir_origen
+	var normal_origen: Vector3 = planeta.call("normal_en_direccion", dir_origen) as Vector3
 	var orientacion: Basis = Geometria.transportar_marco(
 		registro.orientacion,
 		normal_origen,
 		arriba_destino
 	).scaled_local(registro.orientacion.get_scale())
-	if not (residuos_mundo.call("devolver_al_suelo", id, posicion, orientacion) as bool):
+	var arbol: SceneTree = residuos_mundo.get_tree() if residuos_mundo != null else null
+	var gestor: Node3D = arbol.get_first_node_in_group("gestor_residuos_sueltos") as Node3D if arbol != null else null
+	if gestor != null and (gestor.call("soltar_en_movimiento", id, origen_soltado, orientacion, Vector3.ZERO) as bool):
+		return true
+	if not (residuos_mundo.call("devolver_al_suelo", id, posicion_suelo, orientacion) as bool):
 		mochila.insertar_en(indice, id)
 		return false
 	return true

@@ -9,3 +9,6 @@ nombre = "Conserva abierta"
 material = 0
 escena = ExtResource("2")
 altura_apoyo = 0.07125
+facilidad_rodar = 0.8
+rebote = 0.5
+radio_rodadura = 0.035

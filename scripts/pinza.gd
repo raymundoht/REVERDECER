@@ -7,6 +7,7 @@ const TipoDatosResiduo = preload("res://scripts/datos_residuo.gd")
 const TipoMochila = preload("res://scripts/mochila.gd")
 const TipoObjetoRecogible = preload("res://scripts/objeto_recogible.gd")
 const TipoRegistro = preload("res://scripts/registro_residuo.gd")
+const Soporte = preload("res://scripts/soporte_pinza.gd")
 const DESTINO_MOCHILA_DEFECTO := Vector3(-0.48, 0.35, 1.49)
 
 @export var alcance: float = 2.0
@@ -76,9 +77,17 @@ func recoger() -> bool:
 		if not se_lleno_al_completar:
 			_mochila.notificar_llena()
 		return false
-	var mejor: TipoRegistro = _buscar_residuo_mas_cercano()
-	if mejor == null or not (_residuos_mundo.call("retirar", mejor.id) as bool):
-		return false
+	var mejor: TipoRegistro = null
+	var gestor: Node3D = Soporte.buscar_gestor(get_tree())
+	var id_mov: int = gestor.call("recoger_cercano_en_movimiento", _punto_sujecion.global_position, alcance) as int if gestor != null else -1
+	if id_mov >= 0:
+		var registros: Array = _residuos_mundo.call("obtener_registros") as Array
+		if id_mov < registros.size() and (gestor.call("recoger", id_mov) as bool):
+			mejor = registros[id_mov] as TipoRegistro
+	if mejor == null:
+		mejor = _buscar_residuo_mas_cercano()
+		if mejor == null or not (_residuos_mundo.call("retirar", mejor.id) as bool):
+			return false
 	var datos: TipoDatosResiduo = _residuos_mundo.call("datos_tipo", mejor.tipo) as TipoDatosResiduo
 	var nodo: TipoObjetoRecogible = datos.escena.instantiate() as TipoObjetoRecogible
 	nodo.datos = datos
@@ -106,11 +115,14 @@ func soltar_ultimo() -> bool:
 	var datos: TipoDatosResiduo = _residuos_mundo.call("datos_tipo", registro.tipo) as TipoDatosResiduo
 	var centro: Vector3 = _planeta.global_position
 	var dir_destino: Vector3 = Geometria.vertical(_punto_sujecion.global_position, centro)
-	var normal_destino: Vector3 = _normal_suelo(dir_destino)
-	var posicion: Vector3 = _punto_suelo(dir_destino, datos.altura_apoyo)
-	var normal_origen: Vector3 = _normal_suelo(Geometria.vertical(registro.posicion, centro))
+	var normal_destino: Vector3 = Soporte.normal_suelo(_planeta, dir_destino)
+	var posicion_suelo: Vector3 = Soporte.punto_suelo(_planeta, dir_destino, datos.altura_apoyo)
+	var normal_origen: Vector3 = Soporte.normal_suelo(_planeta, Geometria.vertical(registro.posicion, centro))
 	var orientacion: Basis = Geometria.transportar_marco(registro.orientacion, normal_origen, normal_destino).scaled_local(registro.orientacion.get_scale())
-	if not (_residuos_mundo.call("devolver_al_suelo", id, posicion, orientacion) as bool):
+	var gestor: Node3D = Soporte.buscar_gestor(get_tree())
+	if gestor != null and (gestor.call("soltar_en_movimiento", id, _punto_sujecion.global_position, orientacion, Soporte.impulso_frontal(_cuerpo, _jugador)) as bool):
+		return true
+	if not (_residuos_mundo.call("devolver_al_suelo", id, posicion_suelo, orientacion) as bool):
 		_mochila.agregar(id)
 		return false
 	return true
@@ -171,14 +183,6 @@ func _destino_guardado_local() -> Vector3:
 	if _punto_entrada_mochila != null:
 		return _punto_sujecion.to_local(_punto_entrada_mochila.global_position)
 	return DESTINO_MOCHILA_DEFECTO
-
-
-func _punto_suelo(direccion: Vector3, altura: float) -> Vector3:
-	return _planeta.call("punto_superficie", direccion, altura) as Vector3 if _planeta.has_method("punto_superficie") else _planeta.global_position + direccion.normalized() * ((_planeta.get("radio") as float) + altura)
-
-
-func _normal_suelo(direccion: Vector3) -> Vector3:
-	return _planeta.call("normal_en_direccion", direccion) as Vector3 if _planeta.has_method("normal_en_direccion") else direccion.normalized()
 
 
 func _buscar_dependencias() -> void:

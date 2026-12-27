@@ -69,7 +69,7 @@ func _probar_movimiento_durante_animacion(mundo: Node3D, jugador: CharacterBody3
 	_tecla(KEY_W, false)
 	_comprobar("la animacion de 0.25 s no bloquea el movimiento", sujetando_al_inicio and pos_antes.distance_to(jugador.global_position) > 1.0 and (mochila.call("cantidad") as int) == 1 and Verif.invariante_conservacion(mundo, mochila, pinza, self))
 	await _pulsar(KEY_Q)
-	await _esperar(2)
+	await Verif.esperar_sin_movimiento(self, mundo)
 
 
 func _probar_llenar_rechazar_y_sacar(mundo: Node3D, jugador: CharacterBody3D, pinza: Node3D, mochila: Node, interfaz: Node, planeta: Node3D) -> void:
@@ -109,6 +109,7 @@ func _probar_llenar_rechazar_y_sacar(mundo: Node3D, jugador: CharacterBody3D, pi
 	for indice: int in range(orden_recogido.size() - 1, -1, -1):
 		await _pulsar(KEY_Q)
 		var reg: RefCounted = registros[orden_recogido[indice]] as RefCounted
+		await Verif.esperar_asentado(self, mundo, reg.get("id") as int)
 		var altura: float = (mundo.call("datos_tipo", reg.get("tipo") as int) as Resource).get("altura_apoyo") as float
 		var pos_r: Vector3 = reg.get("posicion") as Vector3
 		var muestra: Dictionary = planeta.call("muestrear_superficie", pos_r) as Dictionary
@@ -149,6 +150,7 @@ func _probar_pulsaciones_rapidas_y_vaciar(mundo: Node3D, jugador: CharacterBody3
 
 
 func _probar_cara_inferior(mundo: Node3D, jugador: CharacterBody3D, pinza: Node3D, mochila: Node, interfaz: Node, planeta: Node3D) -> void:
+	await Verif.esperar_sin_movimiento(self, mundo)
 	jugador.call("establecer_en_vertical", Vector3.DOWN)
 	await _esperar(2)
 	Verif.apartar_zona(mundo, jugador.global_position, 5.0, planeta)
@@ -162,8 +164,10 @@ func _probar_cara_inferior(mundo: Node3D, jugador: CharacterBody3D, pinza: Node3
 		await _esperar(16)
 	var recogidos_abajo: bool = (mochila.call("cantidad") as int) == 2 and Verif.interfaz_coincide(interfaz, mochila) and Verif.invariante_conservacion(mundo, mochila, pinza, self)
 	await _pulsar(KEY_Q)
+	await Verif.esperar_asentado(self, mundo, tumbado.get("id") as int)
 	var primero_tumbado: bool = (tumbado.get("en_suelo") as bool) and not (de_pie.get("en_suelo") as bool)
 	await _pulsar(KEY_Q)
+	await Verif.esperar_asentado(self, mundo, de_pie.get("id") as int)
 	_comprobar("funciona en la cara inferior con orden, apoyo y postura", recogidos_abajo and primero_tumbado and Verif.postura_abajo_valida(mundo, de_pie, planeta, false) and Verif.postura_abajo_valida(mundo, tumbado, planeta, true) and (mochila.call("esta_vacia") as bool) and Verif.interfaz_coincide(interfaz, mochila) and Verif.invariante_conservacion(mundo, mochila, pinza, self))
 
 

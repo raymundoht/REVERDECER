@@ -3,19 +3,18 @@
 Actualizado: 2026-12-27. **Aquí se controla todo el proyecto:** cada pedido nuevo se anota en este archivo antes de programarlo. `[x]` hecho y en GitHub, `[~]` en curso, `[ ]` pendiente.
 
 ## Ahora
-**Avance: 15 de 43 tareas terminadas.**
+**Avance: 16 de 43 tareas terminadas.**
 
 ### Qué se puede hacer ya en el juego
 - Caminar por un planeta redondo con montañas, cañones, rocas, riscos y 10 arcos que se cruzan por debajo.
 - Ver un cielo con planetas y, al alejar el zoom, el espacio con estrellas.
-- Recoger residuos con E, soltarlos con Q y llevar hasta 12 en la mochila. Hay 6000.
+- Recoger residuos con E, soltarlos con Q y llevar hasta 12 en la mochila. Hay 6000. Al soltarlos caen y ruedan cuesta abajo según su forma.
 - Vender en la nave con F, guardar con G y abrir el inventario con I. Todavía no hay nada que comprar.
 
 ### En qué se está trabajando
 | Tarea | Quién | Qué falta |
 |---|---|---|
 | 1.9 Interior de la nave | Gemini | Ya se recorre por dentro. Falta recuperar su forma redondeada, que los letreros no atraviesen paredes, llenar el interior y apartarla del punto de inicio |
-| 1.11 Objetos que ruedan | Gemini | Ya caen y ruedan. Falta que no pasen de 12 m cuesta abajo |
 | 1.12 Suelo y basura | Gemini | En proceso: suelo con manchas y grietas, 12 basureros y basura bien repartida |
 | 1.14 Rocas por todo el planeta | Gemini | En proceso: rocas medianas y grandes también en el llano |
 
@@ -31,6 +30,7 @@ Actualizado: 2026-12-27. **Aquí se controla todo el proyecto:** cada pedido nue
 - `escenas/astronauta.tscn` y `scripts/animador_astronauta.gd`: astronauta, mochila y pinza hechos por código, con articulaciones y animación preparadas para cambiar el modelo por uno de Blender.
 - `escenas/formaciones_mundo.tscn`, `scripts/formaciones_mundo.gd` y `recursos/planeta/formaciones_inicial.tres`: rocas, riscos, crestas y 10 arcos por sectores, con colisión solo cerca del jugador. Lo que se coloque en el suelo debe consultar `esta_en_formacion()`.
 - `scripts/geometria_planetaria.gd`: utilidad común para proyectar, orientar y transportar objetos sobre el planeta.
+- `scripts/gestor_residuos_sueltos.gd`, `scripts/movimiento_residuo.gd` y `recursos/residuos/movimiento_residuo.tres`: objetos recién soltados que ruedan hasta detenerse, 12 a la vez como máximo.
 - `scripts/pinza.gd` y `scripts/objeto_recogible.gd`: recogida y soltado conectados al almacén; solo el objeto sujeto existe como nodo temporal.
 - `escenas/nave.tscn` y `scripts/nave.gd`: nave con colisión, zona sin residuos y lugares reservados para venta, 3 mejoras y 6 robots. Sus mallas salen de `generador_malla_nave.gd`.
 - `scripts/mochila.gd`, `recursos/mochila/` y `escenas/interfaz_juego.tscn`: contenido, capacidad e indicador en pantalla.
@@ -55,12 +55,12 @@ Actualizado: 2026-12-27. **Aquí se controla todo el proyecto:** cada pedido nue
   - Nemotron (NVIDIA) ya no se usa: lo pidió la persona usuaria el 2026-12-27. Si Codex y Gemini se quedan sin cuota, se espera.
 
 ## Siguiente tarea
-1. En curso, a la vez: **1.9** Interior de la nave, **1.11** Objetos que ruedan, **1.12** Suelo y basura y **1.14** Rocas por todo el planeta.
+1. En curso, a la vez: **1.9** Interior de la nave, **1.12** Suelo y basura y **1.14** Rocas por todo el planeta.
 2. Luego: **1.15** Río y lagos y **2.4** Comprar mejoras.
 
 ### Ramas de las tareas en curso
-Solo existen en la Mac: `tarea-nave`, `tarea-rodar`, `tarea-suelo` y `tarea-piedras`. Se suben a `main` cuando están revisadas.
-- Encargos, herramientas de prueba e imágenes de apoyo: carpeta `.trabajo/` (solo en la Mac, oculta). Encargos: `comun.md`, `e_nave2.md`, `e_rodar2.md`, `e_suelo.md` y `e_piedras.md`. Pruebas en paralelo: `pt.sh`. Sus rutas apuntan a la carpeta temporal anterior: hay que cambiarlas.
+Solo existen en la Mac: `tarea-nave`, `tarea-suelo` y `tarea-piedras`. Se suben a `main` cuando están revisadas.
+- Encargos, herramientas de prueba e imágenes de apoyo: carpeta `.trabajo/` (solo en la Mac, oculta). Encargos: `comun.md`, `e_nave2.md`, `e_suelo.md` y `e_piedras.md`. Pruebas en paralelo: `pt.sh`. Sus rutas apuntan a la carpeta temporal anterior: hay que cambiarlas.
 - Si las copias de trabajo ya no existen: `git worktree prune`, `git worktree add <carpeta> tarea-X`, copiar `.trabajo/ref/X` como `ref_temporal/` e importar con `godot --headless --path . --import`.
 - Para reanudar un agente: dentro de su copia, darle su encargo y pedirle que siga desde lo que ya hay.
 - Al unir: quitar `ref_temporal/`, probar todo junto y borrar este apartado cuando no quede ninguna.
@@ -83,7 +83,7 @@ Cada punto está pensado para una sesión.
 - [x] 1.8 Astronauta parecido al de las láminas, con animación (formas básicas; se sigue puliendo con el modelo final en 6.3)
 - [~] 1.9 Interior de la nave: puertas automáticas, puesto de venta dentro y lugares para los demás (después de 1.7 y 2.3)
 - [x] 1.10 Formaciones del terreno como en las láminas del valle (`docs/ESTILO.md`): rocas, riscos, picos con cresta y arcos de tierra que se puedan cruzar por debajo, para que no parezcan lomas lisas. Incluye una formación reconocible a la vista al empezar (después de 1.7)
-- [~] 1.11 Objetos con peso: al soltarlos caen, ruedan un poco cuesta abajo según su forma y la pendiente, y se quedan quietos. Vale para la pinza y el inventario (después de 1.7)
+- [x] 1.11 Objetos con peso: al soltarlos caen, ruedan un poco cuesta abajo según su forma y la pendiente, y se quedan quietos. Vale para la pinza y el inventario (después de 1.7)
 - [~] 1.12 Suelo y basura (después de 1.10). La luz y la niebla se quedan como están
   - Suelo sucio: tierra naranja con manchas ocres, rojizas y moradas, piedritas, grietas y arbustos de coral
   - Basura: unos 12 basureros enormes que se noten de lejos, separados de forma pareja por todo el planeta, y alguno cerca de la nave para empezar. Siguen siendo 6000 objetos y todos se pueden recoger
