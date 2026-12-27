@@ -49,7 +49,7 @@ Cada punto está pensado para una sesión.
 - [x] 1.4 Planeta redondo, gravedad hacia el centro y zoom hasta verlo entero
 - [x] 1.5 Residuos por todo el planeta, agrupados por sectores
 - [x] 1.6 Nave espacial como base y punto de llegada
-- [~] 1.7 Relieve: montañas, valles y desniveles para explorar mejor; llano junto a la nave y las tiendas. Funciona; se corrige la forma, que parecía de lomas
+- [~] 1.7 Relieve: montañas, valles y desniveles para explorar mejor; llano junto a la nave y las tiendas. Ya hay 20 montañas; faltan mesetas y cañones, menos llanura vacía y apoyar bien algunos residuos
 - [x] 1.8 Astronauta parecido al de las láminas, con animación (formas básicas; se sigue puliendo con el modelo final en 6.3)
 - [ ] 1.9 Interior de la nave: puertas automáticas, puesto de venta dentro y lugares para los demás (después de 1.7 y 2.3)
 
