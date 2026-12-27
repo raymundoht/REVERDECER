@@ -27,13 +27,14 @@ Actualizado: 2026-12-26. **Aquí se controla todo el proyecto:** cada pedido nue
 ## Cómo se trabaja
 - Solo se sube a GitHub lo revisado y correcto.
 - Se usan varios agentes a la vez cuando ahorra tiempo.
+- Claude dice qué no le convence de cada resultado y lo anota como mejora.
 - Una idea nueva se anota y no interrumpe la tarea en curso, salvo que se pida.
 - Codex implementa y Gemini analiza imágenes; Gemini también programa cuando Codex agota su límite. Claude da instrucciones, reparte el trabajo y revisa.
 
 ## Siguiente tarea
 1. En curso: **1.7** Relieve.
-2. Después: **1.9** Interior de la nave.
-3. Luego: **2.4** Comprar mejoras.
+2. Después, a la vez si hay cuota: **1.9** Interior de la nave y **1.10** Formaciones del terreno.
+3. Luego: **1.11** Objetos que ruedan, **1.12** Pulir el entorno y **2.4** Comprar mejoras.
 
 ## Etapas de la primera versión
 Cada punto está pensado para una sesión.
@@ -49,9 +50,12 @@ Cada punto está pensado para una sesión.
 - [x] 1.4 Planeta redondo, gravedad hacia el centro y zoom hasta verlo entero
 - [x] 1.5 Residuos por todo el planeta, agrupados por sectores
 - [x] 1.6 Nave espacial como base y punto de llegada
-- [~] 1.7 Relieve: montañas, valles y desniveles para explorar mejor; llano junto a la nave y las tiendas. Ya hay 20 montañas; faltan mesetas y cañones, menos llanura vacía y apoyar bien algunos residuos
+- [~] 1.7 Relieve: montañas, valles y desniveles para explorar mejor; llano junto a la nave y las tiendas. Aprobado con 20 montañas, mesetas y 3 cañones; falta adaptar el inventario y las pruebas al terreno nuevo
 - [x] 1.8 Astronauta parecido al de las láminas, con animación (formas básicas; se sigue puliendo con el modelo final en 6.3)
 - [ ] 1.9 Interior de la nave: puertas automáticas, puesto de venta dentro y lugares para los demás (después de 1.7 y 2.3)
+- [ ] 1.10 Formaciones del terreno como en las láminas del valle (`docs/ESTILO.md`): rocas, riscos, picos con cresta y arcos de tierra que se puedan cruzar por debajo, para que no parezcan lomas lisas. Incluye una formación reconocible a la vista al empezar (después de 1.7)
+- [ ] 1.11 Objetos con peso: al soltarlos caen, ruedan un poco cuesta abajo según su forma y la pendiente, y se quedan quietos. Vale para la pinza y el inventario (después de 1.7)
+- [ ] 1.12 Pulir el entorno: suelo con variación de color, piedras pequeñas, huellas y arbustos de coral; cielo con el planeta anillado; luz, sombras y niebla del horizonte; montones de basura más grandes y visibles de lejos (después de 1.10)
 
 ### 2. Economía y herramientas
 - [x] 2.1 Mochila de 12 objetos y su indicador

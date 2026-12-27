@@ -19,7 +19,7 @@ Simulador 3D de limpieza, reciclaje y automatización para PC. Un astronauta res
 - Se trabaja solo en el primer planeta y en el orden de `docs/ESTADO.md`. Lo marcado como "Después" no se programa todavía.
 - Primero que funcione con cubos y cápsulas; el arte viene después.
 - Precios, capacidades y porcentajes van en archivos de datos (`Resource`), no escritos dentro del código.
-- La basura no usa física individual. Se agrupa por sectores y se reutilizan objetos.
+- La basura no usa física individual. Se agrupa por sectores y se reutilizan objetos. Excepción: lo que el jugador acaba de soltar se mueve hasta detenerse y vuelve a su sector.
 - Un script, una responsabilidad. Si pasa de unas 200 líneas, divídelo.
 - Archivos y carpetas en `snake_case`, en español y sin acentos.
 - No subir secretos ni archivos pesados sin preguntar: el repositorio es público.

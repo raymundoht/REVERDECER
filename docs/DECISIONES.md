@@ -2,6 +2,9 @@
 
 Una entrada por decisión, la más reciente arriba. No se borran: si algo cambia, se añade otra.
 
+## 2026-12-26: Solo se mueve lo que se acaba de soltar
+La persona usuaria pidió que los objetos rueden en las pendientes. Los 6000 residuos siguen agrupados y quietos para que el juego vaya fluido; solo el objeto recién soltado cae y rueda, y al detenerse vuelve al grupo.
+
 ## 2026-12-26: Materiales con propósito, agua y reparación de la nave
 Lo pidió la persona usuaria. Se basa en química real simplificada (`docs/MATERIALES.md`).
 
