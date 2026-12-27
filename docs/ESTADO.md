@@ -12,11 +12,13 @@ Actualizado: 2026-12-27. **Aquí se controla todo el proyecto:** cada pedido nue
 - Vender en la nave con F, guardar con G y abrir el inventario con I. Todavía no hay nada que comprar.
 
 ### En qué se está trabajando
-| Tarea | Quién | Qué falta |
-|---|---|---|
-| 1.9 Interior de la nave | Gemini | Ya se recorre por dentro. Falta recuperar su forma redondeada, que los letreros no atraviesen paredes, llenar el interior y apartarla del punto de inicio |
-| 1.12 Suelo y basura | Gemini | En proceso: suelo con manchas y grietas, 12 basureros y basura bien repartida |
-| 1.14 Rocas por todo el planeta | Gemini | En proceso: rocas medianas y grandes también en el llano |
+**En pausa desde el 2026-12-27 a las 11:57 a. m.**, para dejar libres Codex y Gemini. Para seguir, basta con decir "seguimos". Nada de esta tabla está revisado ni subido.
+
+| Tarea | Rama (solo en la Mac) | Conversación de Gemini | Cómo quedó |
+|---|---|---|---|
+| 1.9 Interior de la nave | `tarea-nave` | `3be62659-e23f-4fc5-9a92-c47ed9cf8c4e` | Ya se recorre por dentro. Se estaba corrigiendo su forma por fuera, los letreros, el interior vacío y su posición |
+| 1.12 Suelo y basura | `tarea-suelo` | `b7896283-e19b-4621-a327-adc0bcaa7644` | A medias: primera versión del suelo y los basureros, sin comprobar |
+| 1.14 Rocas por todo el planeta | `tarea-piedras` | `c0272923-723d-4392-9e6b-b3f94ac2b900` | A medias: nuevo reparto escrito, sin comprobar |
 
 ### Archivos principales
 
@@ -62,7 +64,7 @@ Actualizado: 2026-12-27. **Aquí se controla todo el proyecto:** cada pedido nue
 Solo existen en la Mac: `tarea-nave`, `tarea-suelo` y `tarea-piedras`. Se suben a `main` cuando están revisadas.
 - Encargos, herramientas de prueba e imágenes de apoyo: carpeta `.trabajo/` (solo en la Mac, oculta). Encargos: `comun.md`, `e_nave2.md`, `e_suelo.md` y `e_piedras.md`. Pruebas en paralelo: `pt.sh`. Sus rutas apuntan a la carpeta temporal anterior: hay que cambiarlas.
 - Si las copias de trabajo ya no existen: `git worktree prune`, `git worktree add <carpeta> tarea-X`, copiar `.trabajo/ref/X` como `ref_temporal/` e importar con `godot --headless --path . --import`.
-- Para reanudar un agente: dentro de su copia, darle su encargo y pedirle que siga desde lo que ya hay.
+- Para reanudar un agente: unir `main` en su copia, abrir su conversación (`agy --conversation <id> -p`) o darle su encargo de nuevo y pedirle que siga desde lo que ya hay.
 - Al unir: quitar `ref_temporal/`, probar todo junto y borrar este apartado cuando no quede ninguna.
 
 ## Etapas de la primera versión
