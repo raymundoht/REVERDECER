@@ -3,13 +3,23 @@
 Actualizado: 2026-12-26. Mantener este archivo corto: lo terminado se resume en una línea.
 
 ## Ahora
-**Etapa 1: interacción.** El proyecto de Godot arranca y muestra un suelo y una cápsula. Aún no hay controles.
+**Etapa 1: interacción.** El personaje camina con WASD o flechas, usa una pinza provisional con E y la cámara lo sigue y gira con el ratón. Esc libera el ratón; un clic lo captura.
 
-- `escenas/principal.tscn`: escena que se ejecuta (suelo de 40 x 40 m, luz, cielo y cámara fija).
-- `escenas/jugador.tscn`: personaje provisional, un `CharacterBody3D` sin script.
+- `escenas/principal.tscn`: escena que se ejecuta (suelo de 40 x 40 m con límites invisibles, luz, cielo y una lata de prueba).
+- `escenas/jugador.tscn`: personaje provisional con su cámara y una pinza visible.
+- `scripts/jugador.gd` y `scripts/camara_orbital.gd`: movimiento y cámara. `scripts/pinza.gd` y `scripts/objeto_recogible.gd`: recogida individual sin física, con alcance, cono frontal y altura de apoyo por objeto.
+- `pruebas/prueba_movimiento.gd` y `pruebas/prueba_pinza.gd`: pruebas automáticas; los comandos están al inicio de cada archivo.
+- Capas de colisión: 1 `mundo`, 2 `limites` (frena al jugador, no a la cámara).
+
+## Referencias visuales
+- `imagenes de referencia/` (solo en la Mac, sin subir a GitHub): 57 imágenes del astronauta, equipo, residuos, taller y valle. `00_Laminas/` reúne las láminas generales; el resto son recortes. Godot la ignora por su `.gdignore`.
+- Pendiente: que Gemini analice astronauta, pinza y materiales para escribir una guía de estilo antes de modelar.
+
+## Cómo se trabaja
+Codex implementa, Gemini analiza imágenes y Claude da instrucciones y revisa.
 
 ## Siguiente tarea
-**1.1** Mover al personaje con WASD y añadir una cámara en tercera persona que lo siga y gire con el ratón.
+**1.3** Parcela con residuos de 3 materiales.
 
 ## Etapas del MVP
 Cada punto está pensado para una sesión.
@@ -19,8 +29,8 @@ Cada punto está pensado para una sesión.
 - [x] 0.2 Proyecto de Godot vacío que arranca
 
 ### 1. Interacción
-- [ ] 1.1 Movimiento del personaje y cámara en tercera persona
-- [ ] 1.2 Recoger y soltar un objeto con la pinza
+- [x] 1.1 Movimiento del personaje y cámara en tercera persona
+- [x] 1.2 Recoger y soltar un objeto con la pinza
 - [ ] 1.3 Parcela con residuos de 3 materiales
 
 ### 2. Economía
