@@ -55,7 +55,9 @@ Cada punto está pensado para una sesión.
 - [ ] 1.9 Interior de la nave: puertas automáticas, puesto de venta dentro y lugares para los demás (después de 1.7 y 2.3)
 - [ ] 1.10 Formaciones del terreno como en las láminas del valle (`docs/ESTILO.md`): rocas, riscos, picos con cresta y arcos de tierra que se puedan cruzar por debajo, para que no parezcan lomas lisas. Incluye una formación reconocible a la vista al empezar (después de 1.7)
 - [ ] 1.11 Objetos con peso: al soltarlos caen, ruedan un poco cuesta abajo según su forma y la pendiente, y se quedan quietos. Vale para la pinza y el inventario (después de 1.7)
-- [ ] 1.12 Suelo y basura: variedad de color y textura en el suelo, piedras pequeñas y arbustos de coral, para que no se vea vacío ni liso; montones con bastante basura acumulada (después de 1.10). El cielo, la luz y la niebla se quedan como están
+- [ ] 1.12 Suelo y basura (después de 1.10). El cielo, la luz y la niebla se quedan como están
+  - Suelo sucio: tierra naranja con manchas ocres, rojizas y moradas, piedritas, grietas y arbustos de coral
+  - Basura: unos 12 basureros enormes que se noten de lejos y poca basura suelta entre ellos; siguen siendo 6000 objetos y todos se pueden recoger. Alguno queda cerca de la nave para empezar
 
 ### 2. Economía y herramientas
 - [x] 2.1 Mochila de 12 objetos y su indicador
@@ -72,7 +74,7 @@ Cada punto está pensado para una sesión.
 ### 3. Progreso del mundo
 - [ ] 3.1 Zonas hexagonales marcadas de forma sutil, con porcentaje propio y del planeta; quedan marcadas al 100 % (después de 1.7)
 - [ ] 3.2 Avisos: objetos que faltan en la zona y zona completa
-- [ ] 3.3 Transición visual: en las zonas que se limpian crece poco a poco una textura de hierba que muestra que se están purificando; después, vegetación y color
+- [ ] 3.3 Transición visual: crece un parche de hierba justo donde se recoge cada objeto, y los parches se unen hasta cubrir la zona; así se ve que se purifica. Después, vegetación y flores
 - [ ] 3.4 Sonidos y efectos
 
 ### 4. Materiales, agua y química
@@ -104,4 +106,3 @@ Ninguno.
 ## Decisiones pendientes
 - Nombre definitivo (no bloquea el prototipo).
 - Precios de compra, reparación y recarga (antes de 2.4).
-- Cantidad de residuos: con 6000, los montones quedan a unos 75 m entre sí. Se cambia en `ResiduosMundo`.
