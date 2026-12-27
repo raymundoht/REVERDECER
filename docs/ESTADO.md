@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Actualizado: 2026-12-26. **Aquí se controla todo el proyecto:** cada pedido nuevo se anota en este archivo antes de programarlo. `[x]` hecho y en GitHub, `[~]` en curso, `[ ]` pendiente.
+Actualizado: 2026-12-27. **Aquí se controla todo el proyecto:** cada pedido nuevo se anota en este archivo antes de programarlo. `[x]` hecho y en GitHub, `[~]` en curso, `[ ]` pendiente.
 
 ## Ahora
 **Tareas 1.6 a 1.8 y 2.1 a 2.3 terminadas.** El jugador llega junto a su nave, recoge con E, guarda hasta 12 objetos en la mochila y suelta el último con Q. Hay 6000 residuos repartidos por un planeta con montañas, mesetas y cañones. En la recicladora de la nave vende todo con F o lo guarda en la nave con G. Con I abre el inventario: ve cada objeto, para qué sirve, y puede soltarlo, guardarlo o venderlo por separado. Todavía no hay nada que comprar.
@@ -39,6 +39,21 @@ Actualizado: 2026-12-26. **Aquí se controla todo el proyecto:** cada pedido nue
 ## Siguiente tarea
 1. En curso, a la vez: **1.9** Interior de la nave, **1.10** Formaciones del terreno, **1.11** Objetos que ruedan y **1.13** Cielo.
 2. Luego: **1.12** Suelo y basura y **2.4** Comprar mejoras.
+
+### En pausa desde el 2026-12-27, 12:40 a. m.
+Las cuatro tareas en curso se detuvieron a medias para apagar la Mac. Nada de esto está revisado ni subido. Para seguir, basta con decir "seguimos".
+
+| Tarea | Rama (solo en la Mac) | Agente y conversación | Cómo quedó |
+|---|---|---|---|
+| 1.9 Nave | `tarea-nave` | Codex `01a2b629-777a-77f1-8775-d75843054876` | Casi completa; su prueba tenía 3 fallos |
+| 1.11 Objetos que ruedan | `tarea-rodar` | Codex `01a2b62b-a646-7603-941e-ac3c055547b5` | Reordenando el código; aún no compila la prueba |
+| 1.10 Formaciones | `tarea-rocas` | Gemini `6e7c7f0c-d1ce-4260-9f20-1a6895f68f02` | Recién empezada |
+| 1.13 Cielo | `tarea-cielo` | Gemini `3784b3f3-2319-4ad9-928a-7eec4dff5005` | La primera versión se rechazó por su aspecto; se está rehaciendo |
+
+- Encargos, herramientas de prueba e imágenes de apoyo: carpeta `.trabajo/` (solo en la Mac, oculta). Encargos: `comun.md` y `e_nave.md`, `e_rodar.md`, `e_rocas.md`, `e_cielo2.md`. Pruebas en paralelo: `pt.sh`. Sus rutas apuntan a la carpeta temporal anterior: hay que cambiarlas.
+- Si las copias de trabajo ya no existen: `git worktree prune`, `git worktree add <carpeta> tarea-X`, copiar `.trabajo/ref/X` como `ref_temporal/` e importar con `godot --headless --path . --import`.
+- Reanudar a cada agente en su conversación, dentro de su copia. Si la conversación no abre, empezar otra con su encargo y pedirle que siga desde lo guardado.
+- Al unir: quitar `ref_temporal/`, probar todo junto y borrar este apartado cuando las cuatro estén subidas.
 
 ## Etapas de la primera versión
 Cada punto está pensado para una sesión.
