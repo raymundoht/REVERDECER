@@ -5,7 +5,8 @@ Simulador 3D de limpieza, reciclaje y automatización para PC. Un astronauta res
 ## Al empezar una sesión
 1. Lee `docs/ESTADO.md`: dice qué sigue.
 2. Lee de `docs/DISENO.md` solo la sección que toque la tarea.
-3. No leas el PDF original: su contenido ya está en `docs/DISENO.md`.
+3. Si la tarea es visual, usa `docs/ESTILO.md` en lugar de abrir las imágenes de referencia.
+4. No leas el PDF original: su contenido ya está en `docs/DISENO.md`.
 
 ## Tecnología
 - Godot 4.8 (versión estándar, no .NET) con GDScript tipado. Blender para modelos, exportados a `.glb`.

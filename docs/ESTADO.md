@@ -13,13 +13,14 @@ Actualizado: 2026-12-26. Mantener este archivo corto: lo terminado se resume en 
 
 ## Referencias visuales
 - `imagenes de referencia/` (solo en la Mac, sin subir a GitHub): 57 imágenes del astronauta, equipo, residuos, taller y valle. `00_Laminas/` reúne las láminas generales; el resto son recortes. Godot la ignora por su `.gdignore`.
-- Pendiente: que Gemini analice astronauta, pinza y materiales para escribir una guía de estilo antes de modelar.
+- `docs/ESTILO.md`: medidas, colores y materiales del astronauta, la pinza y los residuos. Usarla en lugar de abrir las imágenes.
+- Pendiente de analizar: taller, robot y valle (antes de 2.2 y 3.2).
 
 ## Cómo se trabaja
 Codex implementa, Gemini analiza imágenes y Claude da instrucciones y revisa.
 
 ## Siguiente tarea
-**1.3** Parcela con residuos de 3 materiales.
+**1.3** Parcela con residuos de 3 materiales, con formas básicas y los tamaños y colores de `docs/ESTILO.md`. La lata actual (0.30 m) debe pasar a esa escala.
 
 ## Etapas del MVP
 Cada punto está pensado para una sesión.
