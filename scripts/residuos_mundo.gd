@@ -32,6 +32,7 @@ var _mallas_tipos: Array[ArrayMesh] = []
 var _sectores_activos: Dictionary = {}
 var _pool_sectores: Array[SectorVisual] = []
 var _ultima_posicion_vista := Vector3(INF, INF, INF)
+var _planeta: Node3D = null
 var _centro := Vector3.ZERO
 var _radio_planeta: float = 358.0
 
@@ -42,19 +43,18 @@ var _radio_planeta: float = 358.0
 func _ready() -> void:
 	add_to_group("residuos_mundo")
 	var inicio_ms: int = Time.get_ticks_msec()
-	var planeta: Node3D = get_tree().get_first_node_in_group("planeta") as Node3D
-	if planeta != null:
-		_centro = planeta.global_position
-		_radio_planeta = planeta.get("radio") as float
+	_planeta = get_tree().get_first_node_in_group("planeta") as Node3D
+	if _planeta != null:
+		_centro = _planeta.global_position
+		_radio_planeta = _planeta.get("radio") as float
 	var nave: Node3D = get_tree().get_first_node_in_group("nave_base") as Node3D
 	_mallas_tipos = ConstructorMallas.construir_mallas_tipos(DATOS_RESIDUOS)
 	_almacen.configurar(
 		DATOS_RESIDUOS, _centro, _radio_planeta,
-		cantidad_residuos, semilla, tamano_sector, nave
+		cantidad_residuos, semilla, tamano_sector, nave, _planeta
 	)
-	_puntos_lejanos.construir(
-		_almacen.registros, _centro, _radio_planeta, radio_detalle
-	)
+	var radio_max: float = _planeta.call("radio_maximo") as float if (_planeta != null and _planeta.has_method("radio_maximo")) else _radio_planeta
+	_puntos_lejanos.construir(_almacen.registros, _centro, radio_max, radio_detalle, _planeta)
 	_actualizar_vista(true)
 	tiempo_generacion_ms = Time.get_ticks_msec() - inicio_ms
 
@@ -119,11 +119,10 @@ func sectores_activos_cantidad() -> int:
 
 func _actualizar_vista(forzar: bool) -> void:
 	var posicion_vista: Vector3 = _posicion_observador()
-	var altura_camara: float = posicion_vista.distance_to(_centro) - _radio_planeta
+	var radio_local: float = _radio_en_punto(posicion_vista)
+	var altura_camara: float = posicion_vista.distance_to(_centro) - radio_local
 	_puntos_lejanos.actualizar_visibilidad(altura_camara)
-	if not forzar and posicion_vista.distance_squared_to(_ultima_posicion_vista) < (
-		UMBRAL_MOVIMIENTO * UMBRAL_MOVIMIENTO
-	):
+	if not forzar and posicion_vista.distance_squared_to(_ultima_posicion_vista) < UMBRAL_MOVIMIENTO * UMBRAL_MOVIMIENTO:
 		return
 	_ultima_posicion_vista = posicion_vista
 	var radio_desactivar: float = radio_detalle + HISTERESIS_SECTOR
@@ -142,9 +141,7 @@ func _actualizar_vista(forzar: bool) -> void:
 			continue
 		if _distancia_cuadrada_sector(clave, posicion_vista) <= radio_sq:
 			var sector: SectorVisual = _obtener_sector_visual()
-			sector.activar(
-				clave, _almacen.registros_sector(clave), _aabb_sector(clave)
-			)
+			sector.activar(clave, _almacen.registros_sector(clave), _aabb_sector(clave))
 			_sectores_activos[clave] = sector
 
 
@@ -183,8 +180,16 @@ func _distancia_cuadrada_sector(clave: Vector3i, punto: Vector3) -> float:
 	return punto.distance_squared_to(cercano)
 
 
+func _radio_en_punto(punto: Vector3) -> float:
+	if _planeta != null and _planeta.has_method("radio_en_direccion"):
+		return _planeta.call("radio_en_direccion", punto - _centro) as float
+	return _radio_planeta
+
+
 func _posicion_observador() -> Vector3:
 	var camara: Camera3D = get_viewport().get_camera_3d()
 	if camara != null:
 		return camara.global_position
+	if _planeta != null and _planeta.has_method("punto_superficie"):
+		return _planeta.call("punto_superficie", Vector3.UP) as Vector3
 	return _centro + Vector3.UP * _radio_planeta

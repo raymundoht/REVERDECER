@@ -26,15 +26,15 @@ func _probar() -> void:
 		return
 	var centro: Vector3 = planeta.global_position
 	var radio: float = planeta.get("radio") as float
-	_revisar_malla_y_colocacion(nave, jugador, centro, radio)
-	_revisar_marcadores_y_consultas(nave, centro, radio)
-	await _revisar_residuos_y_soltado(nave, jugador, mundo, centro, radio)
-	await _revisar_colision_varios_lados(nave, jugador, centro, radio)
-	await _revisar_camara_e_indicador(nave, jugador, centro, radio)
+	_revisar_malla_y_colocacion(nave, jugador, centro, radio, planeta)
+	_revisar_marcadores_y_consultas(nave, centro, radio, planeta)
+	await _revisar_residuos_y_soltado(nave, jugador, mundo, centro, radio, planeta)
+	await _revisar_colision_varios_lados(nave, jugador, centro, planeta)
+	await _revisar_camara_e_indicador(nave, jugador, centro, planeta)
 	_terminar()
 
 
-func _revisar_malla_y_colocacion(nave: Node3D, jugador: CharacterBody3D, centro: Vector3, radio: float) -> void:
+func _revisar_malla_y_colocacion(nave: Node3D, jugador: CharacterBody3D, centro: Vector3, radio: float, planeta: Node3D) -> void:
 	var tris: int = Verificador.contar_triangulos(nave)
 	var draw_calls: int = Verificador.contar_draw_calls(nave)
 	var materiales: int = Verificador.contar_materiales_distintos(nave)
@@ -51,7 +51,7 @@ func _revisar_malla_y_colocacion(nave: Node3D, jugador: CharacterBody3D, centro:
 	_comprobar("colocada a la derecha y adelante del inicio", base.x > 6.0 and base.z < -8.0)
 	var arriba_nave: Vector3 = (nave.global_position - centro).normalized()
 	_comprobar("vertical de la nave alineada con el planeta", nave.global_basis.y.dot(arriba_nave) > 0.999)
-	_comprobar("apoyada y algo hundida sin flotar", nave.global_position.distance_to(centro) < radio and Verificador.apoyo_sin_flotar(nave, centro, radio))
+	_comprobar("apoyada y algo hundida sin flotar", nave.global_position.distance_to(centro) < (planeta.call("radio_en_direccion", nave.global_position - centro) as float) and Verificador.apoyo_sin_flotar(nave, centro, planeta))
 	var hacia_inicio: Vector3 = inicio - base
 	hacia_inicio -= arriba_nave * hacia_inicio.dot(arriba_nave)
 	_comprobar("la rampa mira hacia el jugador", (nave.call("direccion_rampa") as Vector3).dot(hacia_inicio.normalized()) > 0.95)
@@ -60,15 +60,15 @@ func _revisar_malla_y_colocacion(nave: Node3D, jugador: CharacterBody3D, centro:
 	_comprobar("visible desde la camara inicial a la derecha sin tapar residuos", (vis["visible"] as bool) and (vis["libre"] as bool))
 
 
-func _revisar_marcadores_y_consultas(nave: Node3D, centro: Vector3, radio: float) -> void:
-	var res: Dictionary = Verificador.marcadores_validos(nave, centro, radio)
+func _revisar_marcadores_y_consultas(nave: Node3D, centro: Vector3, radio: float, planeta: Node3D) -> void:
+	var res: Dictionary = Verificador.marcadores_validos(nave, centro, planeta)
 	_comprobar("existen PuntoVenta, 3 EstacionMejora y 6 MuelleRobot", res["cantidad"] as bool)
 	_comprobar("todos los marcadores estan sobre el suelo, frente a la nave y separados", (res["sobre_suelo"] as bool) and (res["frente_nave"] as bool) and (res["separados"] as bool))
 	var base: Vector3 = nave.call("posicion_base") as Vector3
 	_comprobar("consultas de zona de base responden bien", (nave.call("esta_en_zona_base", base) as bool) and not (nave.call("esta_en_zona_base", centro + Vector3.UP * radio) as bool))
 
 
-func _revisar_residuos_y_soltado(nave: Node3D, jugador: CharacterBody3D, mundo: Node3D, centro: Vector3, radio: float) -> void:
+func _revisar_residuos_y_soltado(nave: Node3D, jugador: CharacterBody3D, mundo: Node3D, centro: Vector3, radio: float, planeta: Node3D) -> void:
 	var registros: Array = mundo.call("obtener_registros") as Array
 	var resumen: Dictionary = Verificador.resumen_residuos_base(nave, registros)
 	_comprobar("ningun residuo dentro de huella o zona de servicio", (resumen["en_base"] as int) == 0)
@@ -80,23 +80,24 @@ func _revisar_residuos_y_soltado(nave: Node3D, jugador: CharacterBody3D, mundo: 
 	var soltados_fuera: bool = true
 	var intentos: Array = [[Vector3(0.0, 0.5, -5.85), Vector3(0.0, 0.5, -2.0)], [Vector3(4.5, 0.5, -3.65), Vector3(4.5, 0.5, 0.0)], [Vector3(0.0, 0.5, 3.65), Vector3(0.0, 0.5, 0.0)]]
 	for intento: Array in intentos:
-		var pos_jug: Vector3 = Geometria.proyectar(nave.to_global(intento[0] as Vector3), centro, radio, 0.0)
-		_ubicar_jugador(jugador, pos_jug, nave.to_global(intento[1] as Vector3), centro, radio)
+		var pos_jug: Vector3 = planeta.call("punto_superficie", nave.to_global(intento[0] as Vector3) - centro) as Vector3
+		_ubicar_jugador(jugador, pos_jug, nave.to_global(intento[1] as Vector3), centro, planeta)
 		await _esperar(2)
 		var frente: Vector3 = -jugador.global_basis.z
-		var pos_rec: Vector3 = Geometria.desplazar_sobre_superficie(jugador.global_position, frente * 0.45, centro, radio, altura)
-		mundo.call("devolver_al_suelo", id_prueba, pos_rec, Geometria.crear_marco(pos_rec.normalized(), frente))
+		var dir_rec: Vector3 = (Geometria.desplazar_sobre_superficie(jugador.global_position, frente * 0.45, centro, radio) - centro).normalized()
+		mundo.call("devolver_al_suelo", id_prueba, planeta.call("punto_superficie", dir_rec, altura) as Vector3, Geometria.crear_marco(planeta.call("normal_en_direccion", dir_rec) as Vector3, frente))
 		pinza.call("interactuar")
 		if not (pinza.call("esta_sujetando") as bool):
 			soltados_fuera = false
 			continue
 		pinza.call("interactuar")
 		var pos_fin: Vector3 = reg_prueba.get("posicion") as Vector3
-		soltados_fuera = soltados_fuera and not (nave.call("esta_en_huella", pos_fin, 0.0) as bool) and absf(pos_fin.distance_to(centro) - (radio + altura)) < 0.02
+		var esp_fin: Vector3 = planeta.call("punto_superficie", pos_fin - centro, altura) as Vector3
+		soltados_fuera = soltados_fuera and not (nave.call("esta_en_huella", pos_fin, 0.0) as bool) and pos_fin.distance_to(esp_fin) < 0.02
 	_comprobar("al soltar un residuo contra la nave nunca queda dentro", soltados_fuera)
 
 
-func _revisar_colision_varios_lados(nave: Node3D, jugador: CharacterBody3D, centro: Vector3, radio: float) -> void:
+func _revisar_colision_varios_lados(nave: Node3D, jugador: CharacterBody3D, centro: Vector3, planeta: Node3D) -> void:
 	var bloqueo_ok: bool = true
 	var desatasco_ok: bool = true
 	var lados: Array = [
@@ -105,16 +106,17 @@ func _revisar_colision_varios_lados(nave: Node3D, jugador: CharacterBody3D, cent
 		[Vector3(-12.2, 0.0, 0.0), Vector3(0.0, 0.0, 0.0)],
 	]
 	for lado: Array in lados:
-		var pos_ini: Vector3 = Geometria.proyectar(nave.to_global(lado[0] as Vector3), centro, radio, 0.0)
-		_ubicar_jugador(jugador, pos_ini, nave.to_global(lado[1] as Vector3), centro, radio)
+		var pos_ini: Vector3 = planeta.call("punto_superficie", nave.to_global(lado[0] as Vector3) - centro) as Vector3
+		_ubicar_jugador(jugador, pos_ini, nave.to_global(lado[1] as Vector3), centro, planeta)
 		await _esperar(2)
 		await _pulsar([KEY_W], 90)
 		var choque: Vector3 = jugador.global_position
-		bloqueo_ok = bloqueo_ok and not Verificador.punto_dentro_nave(nave, choque + jugador.global_basis.y * 0.9) and absf(choque.distance_to(centro) - radio) < 0.01
+		var r_choque: float = planeta.call("radio_en_direccion", choque - centro) as float
+		bloqueo_ok = bloqueo_ok and not Verificador.punto_dentro_nave(nave, choque + jugador.global_basis.y * 0.9) and absf(choque.distance_to(centro) - r_choque) < 0.01
 		await _pulsar([KEY_S], 35)
 		desatasco_ok = desatasco_ok and jugador.global_position.distance_to(choque) > 1.5
-	var pos_diag: Vector3 = Geometria.proyectar(nave.to_global(Vector3(3.0, 0.0, -4.6)), centro, radio, 0.0)
-	_ubicar_jugador(jugador, pos_diag, nave.to_global(Vector3(3.0, 0.0, 0.0)), centro, radio)
+	var pos_diag: Vector3 = planeta.call("punto_superficie", nave.to_global(Vector3(3.0, 0.0, -4.6)) - centro) as Vector3
+	_ubicar_jugador(jugador, pos_diag, nave.to_global(Vector3(3.0, 0.0, 0.0)), centro, planeta)
 	await _esperar(2)
 	var antes_diag: Vector3 = jugador.global_position
 	await _pulsar([KEY_W, KEY_A], 60)
@@ -123,11 +125,11 @@ func _revisar_colision_varios_lados(nave: Node3D, jugador: CharacterBody3D, cent
 	_comprobar("el jugador desliza y no se queda atascado contra ningun lado", desatasco_ok)
 
 
-func _revisar_camara_e_indicador(nave: Node3D, jugador: CharacterBody3D, centro: Vector3, radio: float) -> void:
+func _revisar_camara_e_indicador(nave: Node3D, jugador: CharacterBody3D, centro: Vector3, planeta: Node3D) -> void:
 	var pivote: Node3D = jugador.get_node("PivoteCamara") as Node3D
 	var camara: Camera3D = pivote.get_node("Camara") as Camera3D
-	var pos_cerca: Vector3 = Geometria.proyectar(nave.to_global(Vector3(4.0, 0.0, -3.7)), centro, radio, 0.0)
-	_ubicar_jugador(jugador, pos_cerca, nave.to_global(Vector3(4.0, 0.0, -8.0)), centro, radio)
+	var pos_cerca: Vector3 = planeta.call("punto_superficie", nave.to_global(Vector3(4.0, 0.0, -3.7)) - centro) as Vector3
+	_ubicar_jugador(jugador, pos_cerca, nave.to_global(Vector3(4.0, 0.0, -8.0)), centro, planeta)
 	pivote.set("inclinacion_grados", -5.0)
 	pivote.call("establecer_zoom_inmediato", 0.08)
 	await _esperar(3)
@@ -159,8 +161,10 @@ func _revisar_camara_e_indicador(nave: Node3D, jugador: CharacterBody3D, centro:
 	_comprobar("indicador lejano de la nave visible lejos, oculto cerca y distinto", visible_lejos and not (nave.get_node("MarcadorNave") as MeshInstance3D).visible and Verificador.indicador_lejano_distinto(nave, jugador))
 
 
-func _ubicar_jugador(jugador: CharacterBody3D, posicion: Vector3, objetivo: Vector3, centro: Vector3, radio: float) -> void:
-	Geometria.colocar_sobre_superficie(jugador, posicion, centro, radio, 0.0, objetivo - posicion)
+func _ubicar_jugador(jugador: CharacterBody3D, posicion: Vector3, objetivo: Vector3, centro: Vector3, planeta: Node3D) -> void:
+	var dir: Vector3 = Geometria.vertical(posicion, centro)
+	var pos_sup: Vector3 = planeta.call("punto_superficie", dir) as Vector3
+	jugador.global_transform = Transform3D(Geometria.crear_marco(dir, objetivo - pos_sup), pos_sup)
 	jugador.set("_velocidad_tangencial", Vector3.ZERO)
 	jugador.velocity = Vector3.ZERO
 	jugador.set("_angulo_cuerpo", 0.0)
@@ -181,14 +185,12 @@ func _pulsar(teclas: Array[Key], cuadros: int) -> void:
 
 
 func _esperar(cuadros: int) -> void:
-	for _c: int in cuadros:
-		await physics_frame
+	for _c: int in cuadros: await physics_frame
 
 
 func _comprobar(nombre: String, correcto: bool) -> void:
 	print("OK    " if correcto else "FALLO ", nombre)
-	if not correcto:
-		_fallos += 1
+	if not correcto: _fallos += 1
 
 
 func _terminar() -> void:

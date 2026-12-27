@@ -26,10 +26,10 @@ func _probar() -> void:
 
 	_revisar_geometria_y_presupuesto(jugador, cuerpo)
 	_revisar_rutas_y_sujecion(cuerpo)
-	await _revisar_reposo_y_pies(cuerpo, centro, radio)
-	await _revisar_caminar_y_correr(jugador, cuerpo, centro, radio)
+	await _revisar_reposo_y_pies(cuerpo, planeta, centro, radio)
+	await _revisar_caminar_y_correr(jugador, cuerpo, planeta, centro, radio)
 	await _revisar_gesto_pinza(jugador, cuerpo, mundo, radio)
-	await _revisar_cara_inferior(jugador, cuerpo, mundo, centro, radio)
+	await _revisar_cara_inferior(jugador, cuerpo, mundo, planeta, centro, radio)
 
 	print("RESULTADO: ", "todo correcto" if _fallos == 0 else "%d fallos" % _fallos)
 	quit(_fallos)
@@ -68,7 +68,7 @@ func _revisar_rutas_y_sujecion(cuerpo: Node3D) -> void:
 	_comprobar("pinza en la mano derecha con mordazas articuladas y alcance 2 m", cerca_mano and alcance_ok and mordazas_ok)
 
 
-func _revisar_reposo_y_pies(cuerpo: Node3D, centro: Vector3, radio: float) -> void:
+func _revisar_reposo_y_pies(cuerpo: Node3D, planeta: Node3D, centro: Vector3, radio: float) -> void:
 	var columna: Node3D = cuerpo.get_node("Cadera/Columna") as Node3D
 	var antena: Node3D = cuerpo.get_node("Cadera/Columna/Pecho/Cuello/Cabeza/Antena") as Node3D
 	var brote: Node3D = cuerpo.get_node("MochilaVisual/Brote") as Node3D
@@ -76,7 +76,7 @@ func _revisar_reposo_y_pies(cuerpo: Node3D, centro: Vector3, radio: float) -> vo
 	var pies_ok: bool = true
 	for _c: int in 90:
 		await physics_frame
-		var h: Vector2 = Verif.altura_pies_sobre_suelo(cuerpo, centro, radio)
+		var h: Vector2 = Verif.altura_pies_sobre_suelo(cuerpo, centro, planeta)
 		pies_ok = pies_ok and absf(h.x) < 0.015 and absf(h.y) < 0.015
 		var vals: Array[float] = [columna.position.y, antena.rotation.x, brote.rotation.z]
 		for k: int in 3:
@@ -85,11 +85,11 @@ func _revisar_reposo_y_pies(cuerpo: Node3D, centro: Vector3, radio: float) -> vo
 	_comprobar("en reposo hay respiracion leve y vaiven de antena y brote", (rangos[0].y - rangos[0].x) > 0.008 and (rangos[1].y - rangos[1].x) > 0.02 and (rangos[2].y - rangos[2].x) > 0.03)
 
 
-func _revisar_caminar_y_correr(jugador: CharacterBody3D, cuerpo: Node3D, centro: Vector3, radio: float) -> void:
+func _revisar_caminar_y_correr(jugador: CharacterBody3D, cuerpo: Node3D, planeta: Node3D, centro: Vector3, radio: float) -> void:
 	var muslo_izq: Node3D = cuerpo.get_node("Cadera/MusloIzquierdo") as Node3D
 	var brazo_izq: Node3D = cuerpo.get_node("Cadera/Columna/Pecho/HombroIzquierdo/BrazoIzquierdo") as Node3D
-	var caminar: Dictionary = await _medir_marcha(jugador, cuerpo, muslo_izq, brazo_izq, centro, radio, 5.0)
-	var correr: Dictionary = await _medir_marcha(jugador, cuerpo, muslo_izq, brazo_izq, centro, radio, 8.0)
+	var caminar: Dictionary = await _medir_marcha(jugador, cuerpo, muslo_izq, brazo_izq, planeta, centro, radio, 5.0)
+	var correr: Dictionary = await _medir_marcha(jugador, cuerpo, muslo_izq, brazo_izq, planeta, centro, radio, 8.0)
 	jugador.set("velocidad", 5.0)
 	await _esperar(45)
 	_comprobar("al caminar piernas y brazos oscilan y el pie de apoyo toca el suelo", (caminar["amp_m"] as float) > 0.7 and (caminar["amp_b"] as float) > 0.6 and (caminar["apoyo"] as bool))
@@ -99,7 +99,7 @@ func _revisar_caminar_y_correr(jugador: CharacterBody3D, cuerpo: Node3D, centro:
 
 func _medir_marcha(
 	jugador: CharacterBody3D, cuerpo: Node3D, muslo: Node3D, brazo: Node3D,
-	centro: Vector3, radio: float, vel_obj: float
+	planeta: Node3D, centro: Vector3, radio: float, vel_obj: float
 ) -> Dictionary:
 	jugador.set("velocidad", vel_obj)
 	_tecla(KEY_W, true)
@@ -117,7 +117,7 @@ func _medir_marcha(
 		if signf(am) != 0.0 and signf(am) != signo_prev:
 			cruces += 1
 			signo_prev = signf(am)
-		var h: Vector2 = Verif.altura_pies_sobre_suelo(cuerpo, centro, radio)
+		var h: Vector2 = Verif.altura_pies_sobre_suelo(cuerpo, centro, planeta)
 		var apoyo: float = minf(h.x, h.y)
 		apoyo_ok = apoyo_ok and apoyo > -0.02 and apoyo < 0.02
 	_tecla(KEY_W, false)
@@ -148,16 +148,17 @@ func _revisar_gesto_pinza(jugador: CharacterBody3D, cuerpo: Node3D, mundo: Node3
 	pinza.call("soltar_ultimo")
 
 
-func _revisar_cara_inferior(jugador: CharacterBody3D, cuerpo: Node3D, mundo: Node3D, centro: Vector3, radio: float) -> void:
+func _revisar_cara_inferior(jugador: CharacterBody3D, cuerpo: Node3D, mundo: Node3D, planeta: Node3D, centro: Vector3, radio: float) -> void:
 	jugador.call("establecer_en_vertical", Vector3.DOWN)
 	await _esperar(4)
-	var h_reposo: Vector2 = Verif.altura_pies_sobre_suelo(cuerpo, centro, radio)
+	var h_reposo: Vector2 = Verif.altura_pies_sobre_suelo(cuerpo, centro, planeta)
+	var h_soporte: float = jugador.global_position.length() - (planeta.call("radio_en_direccion", jugador.global_position) as float)
 	var vertical_ok: bool = cuerpo.global_basis.y.dot(Vector3.DOWN) > 0.999
 	_tecla(KEY_W, true)
 	var apoyo_caminar: bool = true
 	for _i: int in 45:
 		await physics_frame
-		var h: Vector2 = Verif.altura_pies_sobre_suelo(cuerpo, centro, radio)
+		var h: Vector2 = Verif.altura_pies_sobre_suelo(cuerpo, centro, planeta)
 		var apoyo: float = minf(h.x, h.y)
 		apoyo_caminar = apoyo_caminar and apoyo > -0.02 and apoyo < 0.02
 	_tecla(KEY_W, false)
@@ -167,7 +168,8 @@ func _revisar_cara_inferior(jugador: CharacterBody3D, cuerpo: Node3D, mundo: Nod
 	var recoge_abajo: bool = pinza.call("recoger") as bool
 	await _esperar(18)
 	var suelta_abajo: bool = pinza.call("soltar_ultimo") as bool
-	_comprobar("en la cara inferior se orienta, apoya los pies y recoge correctamente", vertical_ok and absf(h_reposo.x) < 0.015 and absf(h_reposo.y) < 0.015 and apoyo_caminar and recoge_abajo and suelta_abajo)
+	_comprobar("en la cara inferior se orienta, apoya los pies contra el relieve y recoge correctamente", vertical_ok and absf(h_reposo.x) < 0.015 and absf(h_reposo.y) < 0.015 and apoyo_caminar and recoge_abajo and suelta_abajo)
+	print("altura punto apoyo jugador sobre relieve (cara inferior): %.4f m" % h_soporte)
 
 
 func _preparar_residuo_frente(jugador: CharacterBody3D, cuerpo: Node3D, mundo: Node3D, centro: Vector3, radio: float, indice: int) -> void:

@@ -7,6 +7,7 @@ const TipoDatosMochila = preload("res://scripts/datos_mochila.gd")
 const Verif = preload("res://pruebas/verificador_inventario.gd")
 const VerifMochila = preload("res://pruebas/verificador_mochila.gd")
 const VerifVenta = preload("res://pruebas/verificador_venta.gd")
+const VerifRelieve = preload("res://pruebas/verificador_relieve.gd")
 
 var _fallos: int = 0
 var _centro := Vector3.ZERO
@@ -35,6 +36,7 @@ func _probar() -> void:
 	await _probar_guardar_y_vender_recicladora()
 	await _probar_almacen_lejos_y_40()
 	await _probar_acciones_rapidas()
+	await _probar_soltar_en_ladera()
 	_terminar()
 
 
@@ -43,7 +45,7 @@ func _probar_abrir_cerrar_y_bloqueo() -> void:
 	await _ubicar_en_punto(Vector3(0.0, 0.0, -1.8))
 	var ayuda_g: bool = (_n["interfaz"].call("ayuda_guardar_visible") as bool) and (_n["interfaz"].call("texto_interaccion") as String).contains("G  Guardar")
 	var frente: RefCounted = VerifVenta.buscar_lote_por_materiales(_n["mundo"], {0: 1})[0]
-	VerifMochila.colocar_delante(_n["mundo"], frente, _n["jugador"], _radio, 1.0)
+	VerifMochila.colocar_delante(_n["mundo"], frente, _n["jugador"], _n["planeta"], 1.0)
 	await _esperar(2)
 	await _pulsar(KEY_I)
 	var bloq: Node = _n["ventana"].call("bloqueador")
@@ -89,7 +91,7 @@ func _probar_casillas_detalle_y_soltar_medio() -> void:
 	var solto: bool = _n["ventana"].call("soltar_seleccionado") as bool
 	var ids_esp: Array = ids_ini.duplicate()
 	ids_esp.remove_at(2)
-	var tras_ok: bool = Verif.apoyado_en_suelo(_n["mundo"], id_m, _radio) and (_n["mochila"].call("obtener_ids") as Array) == ids_esp and Verif.casillas_coinciden(_n["ventana"], _n["mochila"], _n["mundo"])
+	var tras_ok: bool = Verif.apoyado_en_suelo(_n["mundo"], id_m, _n["planeta"]) and (_n["mochila"].call("obtener_ids") as Array) == ids_esp and Verif.casillas_coinciden(_n["ventana"], _n["mochila"], _n["mundo"])
 	await _pulsar(KEY_ESCAPE)
 	_comprobar("casillas iguales al contenido, vacias distintas y detalle con valor y uso", cas_ok and det_ok and no_lejos)
 	_comprobar("soltar objeto concreto del medio lo devuelve apoyado, conserva orden y 6000", solto and tras_ok and _invariante())
@@ -153,7 +155,7 @@ func _probar_acciones_rapidas() -> void:
 	var ok: bool = Verif.probar_doble_accion_mismo_id(_n["jugador"], _n["mochila"], _n["planeta"], _n["mundo"], _n["interaccion"]) and _invariante()
 	var extras: Array[RefCounted] = VerifVenta.buscar_lote_por_materiales(_n["mundo"], {1: 2})
 	for idx: int in 2:
-		VerifMochila.colocar_delante(_n["mundo"], extras[idx], _n["jugador"], _radio, 1.0)
+		VerifMochila.colocar_delante(_n["mundo"], extras[idx], _n["jugador"], _n["planeta"], 1.0)
 		await _esperar(2)
 		await _mantener(KEY_E, 1)
 		await _mantener(KEY_G if idx == 0 else KEY_I, 1)
@@ -171,6 +173,48 @@ func _probar_acciones_rapidas() -> void:
 	_comprobar("acciones muy rapidas (I/Esc/G/F/E, doble accion y objeto en vuelo) suman 6000", ok and not (_n["ventana"].call("esta_abierta") as bool) and not (_n["ventana"].call("bloqueador").call("esta_bloqueado") as bool) and (_n["mochila"].call("esta_vacia") as bool) and _invariante())
 
 
+func _probar_soltar_en_ladera() -> void:
+	var planeta: Node3D = _n["planeta"] as Node3D
+	var mundo: Node3D = _n["mundo"] as Node3D
+	var objetivo: RefCounted = null
+	for reg: RefCounted in mundo.call("obtener_registros") as Array:
+		if not (reg.get("en_suelo") as bool) or (reg.get("tipo") as int) != 0:
+			continue
+		var pos: Vector3 = reg.get("posicion") as Vector3
+		var muestra: Dictionary = planeta.call("muestrear_superficie", pos) as Dictionary
+		var normal: Vector3 = muestra["normal"] as Vector3
+		if (reg.get("orientacion") as Basis).y.normalized().dot(normal) > 0.98:
+			objetivo = reg
+			break
+	if objetivo == null:
+		_comprobar("soltar desde el inventario en ladera (>15°) apoya a <5 cm y alinea con la normal del relieve", false)
+		return
+	await _recoger_lote([objetivo])
+	var jugador: CharacterBody3D = _n["jugador"] as CharacterBody3D
+	jugador.call("establecer_en_vertical", VerifRelieve.buscar_direccion(planeta, "ladera"))
+	await _esperar(2)
+	await _pulsar(KEY_I)
+	var ventana: Node = _n["ventana"]
+	var vista: Node = ventana.call("vista_mochila")
+	var ids_antes: Array = _n["mochila"].call("obtener_ids") as Array
+	var id_s: int = ids_antes[0] as int
+	var sel_ok: bool = (vista.call("seleccionar_casilla", 0) as bool)
+	var solto: bool = (ventana.call("soltar_seleccionado") as bool) and sel_ok
+	await _esperar(4)
+	await _pulsar(KEY_ESCAPE)
+	var reg: RefCounted = (mundo.call("obtener_registros") as Array)[id_s] as RefCounted
+	var pos: Vector3 = reg.get("posicion") as Vector3
+	var datos: Resource = mundo.call("datos_tipo", reg.get("tipo") as int) as Resource
+	var alt: float = datos.get("altura_apoyo") as float
+	var muestra: Dictionary = planeta.call("muestrear_superficie", pos) as Dictionary
+	var normal: Vector3 = muestra["normal"] as Vector3
+	var apoyo: Vector3 = pos.normalized() * (muestra["radio"] as float)
+	var pendiente: float = rad_to_deg(acos(clampf(normal.dot(pos.normalized()), -1.0, 1.0)))
+	var apoyado: bool = (reg.get("en_suelo") as bool) and solto and absf((pos - apoyo).dot(normal) - alt) < 0.05
+	var alineado: bool = (reg.get("orientacion") as Basis).y.normalized().dot(normal) > 0.98
+	_comprobar("soltar desde el inventario en ladera (>15°) apoya a <5 cm y alinea con la normal del relieve", apoyado and alineado and pendiente > 15.0 and _invariante())
+
+
 func _ubicar_en_punto(local_pos: Vector3) -> void:
 	VerifVenta.ubicar_jugador(_n["jugador"], Geometria.proyectar((_n["punto"] as Node3D).to_global(local_pos), _centro, _radio, 0.0), (_n["punto"] as Node3D).global_position, _centro, _radio)
 	await _esperar(2)
@@ -178,8 +222,8 @@ func _ubicar_lejos(dist: float) -> void:
 	VerifVenta.ubicar_jugador(_n["jugador"], Geometria.desplazar_sobre_superficie((_n["punto"] as Node3D).global_position, Vector3.LEFT * dist, _centro, _radio), (_n["punto"] as Node3D).global_position, _centro, _radio)
 	await _esperar(2)
 func _recoger_lote(lote: Array[RefCounted]) -> void:
-	VerifMochila.apartar_zona(_n["mundo"], (_n["jugador"] as Node3D).global_position, 5.0, _radio)
-	for i: int in lote.size(): VerifMochila.colocar_delante(_n["mundo"], lote[i], _n["jugador"], _radio, 0.8 + float(i) * 0.06)
+	VerifMochila.apartar_zona(_n["mundo"], (_n["jugador"] as Node3D).global_position, 5.0, _n["planeta"])
+	for i: int in lote.size(): VerifMochila.colocar_delante(_n["mundo"], lote[i], _n["jugador"], _n["planeta"], 0.8 + float(i) * 0.06)
 	await _esperar(2)
 	for _i: int in lote.size():
 		await _mantener(KEY_E, 2)

@@ -1,6 +1,6 @@
 class_name PuntosResiduosLejanos
 extends Node3D
-## Muestra los residuos restantes en vista lejana con tres MultiMesh de puntos.
+## Muestra los residuos restantes en vista lejana alineados sobre el relieve.
 
 const ShaderPuntos = preload("res://shaders/puntos_residuos.gdshader")
 const TipoRegistro = preload("res://scripts/registro_residuo.gd")
@@ -9,22 +9,25 @@ const COLORES_MATERIAL: Array[Color] = [
 	Color(0.36, 0.76, 0.68, 1.0),
 	Color(1.00, 0.75, 0.14, 1.0),
 ]
-const ALTURA_PUNTO: float = 0.35
+const ALTURA_PUNTO: float = 0.45
 const ALTURA_ACTIVACION_CAMARA: float = 18.0
 
 var _capas: Array[MultiMeshInstance3D] = []
 var _visibles: Array[PackedByteArray] = []
 var _centro := Vector3.ZERO
+var _planeta: Node3D = null
 var _transform_oculto := Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO), Vector3.ZERO)
 
 
 func construir(
 	registros: Array[TipoRegistro],
 	centro: Vector3,
-	radio_planeta: float,
-	radio_detalle: float
+	radio_maximo: float,
+	radio_detalle: float,
+	planeta: Node3D = null
 ) -> void:
 	_centro = centro
+	_planeta = planeta
 	_transform_oculto = Transform3D(
 		Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO), centro
 	)
@@ -36,7 +39,7 @@ func construir(
 		)
 	var malla_base := QuadMesh.new()
 	malla_base.size = Vector2(1.0, 1.0)
-	var extension: float = radio_planeta + 5.0
+	var extension: float = radio_maximo + 10.0
 	var aabb_planeta := AABB(
 		centro - Vector3.ONE * extension, Vector3.ONE * extension * 2.0
 	)
@@ -67,7 +70,7 @@ func construir(
 		var capa: MultiMesh = _capas[registro.material].multimesh
 		if registro.en_suelo:
 			capa.set_instance_transform(
-				registro.indice_material, _transform_punto(registro.posicion)
+				registro.indice_material, transform_de_posicion(registro.posicion)
 			)
 			_visibles[registro.material][registro.indice_material] = 1
 		else:
@@ -89,7 +92,7 @@ func mostrar_registro(registro: TipoRegistro) -> void:
 	if registro.material < 0 or registro.material >= _capas.size():
 		return
 	_capas[registro.material].multimesh.set_instance_transform(
-		registro.indice_material, _transform_punto(registro.posicion)
+		registro.indice_material, transform_de_posicion(registro.posicion)
 	)
 	_visibles[registro.material][registro.indice_material] = 1
 
@@ -123,9 +126,15 @@ func _limpiar() -> void:
 	_visibles.clear()
 
 
-func _transform_punto(posicion: Vector3) -> Transform3D:
-	var arriba: Vector3 = (posicion - _centro).normalized()
-	var referencia: Vector3 = Vector3.UP if absf(arriba.y) < 0.95 else Vector3.RIGHT
-	var eje_x: Vector3 = referencia.cross(arriba).normalized()
-	var eje_y: Vector3 = arriba.cross(eje_x).normalized()
-	return Transform3D(Basis(eje_x, eje_y, arriba), posicion + arriba * ALTURA_PUNTO)
+func transform_de_posicion(posicion: Vector3) -> Transform3D:
+	var normal: Vector3 = _normal_suelo(posicion)
+	var referencia: Vector3 = Vector3.UP if absf(normal.y) < 0.95 else Vector3.RIGHT
+	var eje_x: Vector3 = referencia.cross(normal).normalized()
+	var eje_y: Vector3 = normal.cross(eje_x).normalized()
+	return Transform3D(Basis(eje_x, eje_y, normal), posicion + normal * ALTURA_PUNTO)
+
+
+func _normal_suelo(posicion: Vector3) -> Vector3:
+	if _planeta != null and _planeta.has_method("normal_en_direccion"):
+		return _planeta.call("normal_en_direccion", posicion - _centro) as Vector3
+	return (posicion - _centro).normalized()

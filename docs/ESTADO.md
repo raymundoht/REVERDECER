@@ -3,10 +3,11 @@
 Actualizado: 2026-12-26. **Aquí se controla todo el proyecto:** cada pedido nuevo se anota en este archivo antes de programarlo. `[x]` hecho y en GitHub, `[~]` en curso, `[ ]` pendiente.
 
 ## Ahora
-**Tareas 1.6, 1.8 y 2.1 a 2.3 terminadas.** El jugador llega junto a su nave, recoge con E, guarda hasta 12 objetos en la mochila y suelta el último con Q. Hay 6000 residuos repartidos por el planeta. En la recicladora de la nave vende todo con F o lo guarda en la nave con G. Con I abre el inventario: ve cada objeto, para qué sirve, y puede soltarlo, guardarlo o venderlo por separado. Todavía no hay nada que comprar.
+**Tareas 1.6 a 1.8 y 2.1 a 2.3 terminadas. En espera de luz verde de la persona usuaria para seguir.** El jugador llega junto a su nave, recoge con E, guarda hasta 12 objetos en la mochila y suelta el último con Q. Hay 6000 residuos repartidos por un planeta con montañas, mesetas y cañones. En la recicladora de la nave vende todo con F o lo guarda en la nave con G. Con I abre el inventario: ve cada objeto, para qué sirve, y puede soltarlo, guardarlo o venderlo por separado. Todavía no hay nada que comprar.
 
 - `escenas/principal.tscn`: escena que se ejecuta, con planeta, luz y cielo que siguen la vertical local, y `ResiduosMundo` (sin parcela).
-- `escenas/planeta.tscn`, `scripts/planeta.gd` y `scripts/generador_malla_planeta.gd`: esfera configurable de 358 m de radio, colisión exacta y malla ocre en trozos con orientación horaria hacia fuera.
+- `escenas/planeta.tscn`, `scripts/planeta.gd` y `scripts/generador_malla_planeta.gd`: planeta de 358 m de radio medio y malla en trozos.
+- `scripts/relieve_planeta.gd`, `scripts/evaluador_relieve.gd` y `recursos/planeta/relieve_inicial.tres`: única fuente de la altura del suelo. Todo lo que se apoye en el planeta debe usar `punto_superficie()` y `normal_en_direccion()` de `planeta.gd`, no el radio fijo.
 - `escenas/jugador.tscn`: personaje con cámara orbital, zoom exponencial más fino, marcador lejano sin sombra y pinza visible.
 - `escenas/residuos/` y `recursos/residuos/`: 9 residuos provisionales de metal, vidrio y plástico, construidos con formas básicas y descritos por datos.
 - `escenas/residuos_mundo.tscn`, `scripts/almacen_residuos.gd`, `scripts/generador_residuos_mundo.gd`, `scripts/residuos_mundo.gd`, `scripts/sector_residuos_visual.gd`, `scripts/puntos_residuos_lejanos.gd` y `shaders/puntos_residuos.gdshader`: fuente única por sectores, `MultiMesh` cercano por sector y tipo con reutilización de sectores, y tres capas de puntos de color en vista lejana.
@@ -32,9 +33,8 @@ Actualizado: 2026-12-26. **Aquí se controla todo el proyecto:** cada pedido nue
 - Codex implementa y Gemini analiza imágenes; Gemini también programa cuando Codex agota su límite. Claude da instrucciones, reparte el trabajo y revisa.
 
 ## Siguiente tarea
-1. En curso: **1.7** Relieve.
-2. Después, a la vez si hay cuota: **1.9** Interior de la nave y **1.10** Formaciones del terreno.
-3. Luego: **1.11** Objetos que ruedan, **1.12** Suelo y basura, **1.13** Cielo y **2.4** Comprar mejoras.
+1. A la vez si hay cuota: **1.9** Interior de la nave y **1.10** Formaciones del terreno.
+2. Luego: **1.11** Objetos que ruedan, **1.12** Suelo y basura, **1.13** Cielo y **2.4** Comprar mejoras.
 
 ## Etapas de la primera versión
 Cada punto está pensado para una sesión.
@@ -50,7 +50,7 @@ Cada punto está pensado para una sesión.
 - [x] 1.4 Planeta redondo, gravedad hacia el centro y zoom hasta verlo entero
 - [x] 1.5 Residuos por todo el planeta, agrupados por sectores
 - [x] 1.6 Nave espacial como base y punto de llegada
-- [~] 1.7 Relieve: montañas, valles y desniveles para explorar mejor; llano junto a la nave y las tiendas. Aprobado con 20 montañas, mesetas y 3 cañones; falta adaptar el inventario y las pruebas al terreno nuevo
+- [x] 1.7 Relieve: 20 montañas, mesetas y 3 cañones; llano junto a la nave y en los 4 sitios de las tiendas. De cerca aún parecen lomas lisas: se mejora en 1.10
 - [x] 1.8 Astronauta parecido al de las láminas, con animación (formas básicas; se sigue puliendo con el modelo final en 6.3)
 - [ ] 1.9 Interior de la nave: puertas automáticas, puesto de venta dentro y lugares para los demás (después de 1.7 y 2.3)
 - [ ] 1.10 Formaciones del terreno como en las láminas del valle (`docs/ESTILO.md`): rocas, riscos, picos con cresta y arcos de tierra que se puedan cruzar por debajo, para que no parezcan lomas lisas. Incluye una formación reconocible a la vista al empezar (después de 1.7)

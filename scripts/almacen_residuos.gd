@@ -14,6 +14,7 @@ var radio_planeta: float = 0.0
 var tamano_sector: float = 40.0
 var _sectores: Dictionary = {}
 var _nave_base: Node3D = null
+var _planeta: Node3D = null
 
 
 func configurar(
@@ -23,15 +24,17 @@ func configurar(
 	cantidad: int,
 	semilla: int,
 	nuevo_tamano_sector: float,
-	nueva_nave: Node3D = null
+	nueva_nave: Node3D = null,
+	nuevo_planeta: Node3D = null
 ) -> void:
 	datos_tipos = nuevos_datos
 	centro = nuevo_centro
 	radio_planeta = nuevo_radio
 	tamano_sector = nuevo_tamano_sector
 	_nave_base = nueva_nave
+	_planeta = nuevo_planeta
 	registros = Generador.generar(
-		datos_tipos, centro, radio_planeta, cantidad, semilla, _nave_base
+		datos_tipos, centro, radio_planeta, cantidad, semilla, _nave_base, _planeta
 	)
 	_reindexar()
 
@@ -78,9 +81,7 @@ func devolver_al_suelo(id: int, posicion: Vector3, orientacion: Basis) -> bool:
 		pos_final = _nave_base.call("expulsar_de_huella", posicion, MARGEN_SOLTADO) as Vector3
 		var escala: Vector3 = orientacion.get_scale()
 		ori_final = Geometria.transportar_marco(
-			orientacion,
-			Geometria.vertical(posicion, centro),
-			Geometria.vertical(pos_final, centro)
+			orientacion, _normal_suelo(posicion), _normal_suelo(pos_final)
 		).scaled_local(escala)
 	var registro: TipoRegistro = registros[id]
 	_quitar_de_sector(registro.sector, id)
@@ -108,6 +109,12 @@ func registros_sector(clave: Vector3i) -> Array[TipoRegistro]:
 		if registros[id].en_suelo:
 			resultado.append(registros[id])
 	return resultado
+
+
+func _normal_suelo(posicion: Vector3) -> Vector3:
+	if _planeta != null and _planeta.has_method("normal_en_direccion"):
+		return _planeta.call("normal_en_direccion", posicion - centro) as Vector3
+	return Geometria.vertical(posicion, centro)
 
 
 func _reindexar() -> void:

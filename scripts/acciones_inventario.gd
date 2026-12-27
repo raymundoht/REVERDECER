@@ -34,13 +34,15 @@ static func soltar_objeto(
 	if mochila.sacar_id(id) < 0:
 		return false
 	var centro: Vector3 = planeta.global_position
-	var radio: float = planeta.get("radio") as float
 	var origen_soltado: Vector3 = _punto_soltado(jugador)
-	var posicion: Vector3 = Geometria.proyectar(origen_soltado, centro, radio, datos.altura_apoyo)
-	var arriba_destino: Vector3 = Geometria.vertical(posicion, centro)
+	var dir_destino: Vector3 = Geometria.vertical(origen_soltado, centro)
+	var posicion: Vector3 = planeta.call("punto_superficie", dir_destino, datos.altura_apoyo) as Vector3 if planeta.has_method("punto_superficie") else centro + dir_destino * ((planeta.get("radio") as float) + datos.altura_apoyo)
+	var arriba_destino: Vector3 = planeta.call("normal_en_direccion", dir_destino) as Vector3 if planeta.has_method("normal_en_direccion") else Geometria.vertical(posicion, centro)
+	var dir_origen: Vector3 = Geometria.vertical(registro.posicion, centro)
+	var normal_origen: Vector3 = planeta.call("normal_en_direccion", dir_origen) as Vector3 if planeta.has_method("normal_en_direccion") else dir_origen
 	var orientacion: Basis = Geometria.transportar_marco(
 		registro.orientacion,
-		Geometria.vertical(registro.posicion, centro),
+		normal_origen,
 		arriba_destino
 	).scaled_local(registro.orientacion.get_scale())
 	if not (residuos_mundo.call("devolver_al_suelo", id, posicion, orientacion) as bool):

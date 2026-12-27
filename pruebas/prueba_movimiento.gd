@@ -17,7 +17,7 @@ func _probar() -> void:
 	var jugador: CharacterBody3D = escena.get_node("Jugador") as CharacterBody3D
 	var pivote: Node3D = jugador.get_node("PivoteCamara") as Node3D
 	await _esperar(30)
-	_comprobar("se apoya en el planeta", absf(jugador.position.length() - radio) < 0.01)
+	_comprobar("se apoya en el planeta", absf(jugador.position.length() - (planeta.call("radio_en_direccion", jugador.position) as float)) < 0.01)
 	_comprobar("su vertical apunta fuera del planeta", jugador.global_basis.y.dot(jugador.position.normalized()) > 0.9999)
 
 	var antes: Vector3 = jugador.position
@@ -51,7 +51,7 @@ func _probar() -> void:
 	_comprobar("la camara no sube del limite", is_equal_approx(pivote.get("inclinacion_grados") as float, 10.0))
 
 	await _pulsar(KEY_W, 420)
-	_comprobar("puede seguir caminando sin bordes", absf(jugador.position.length() - radio) < 0.01)
+	_comprobar("puede seguir caminando sin bordes", absf(jugador.position.length() - (planeta.call("radio_en_direccion", jugador.position) as float)) < 0.01)
 	_comprobar("el marco sigue alineado tras caminar", jugador.global_basis.y.dot(jugador.position.normalized()) > 0.9999)
 
 	print("RESULTADO: ", "todo correcto" if _fallos == 0 else "%d fallos" % _fallos)

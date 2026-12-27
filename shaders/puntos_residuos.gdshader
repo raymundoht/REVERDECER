@@ -21,6 +21,7 @@ void vertex() {
 			escala_maxima
 		) * aparicion;
 		VERTEX *= escala;
+		VERTEX.z += escala * 0.42;
 	}
 }
 

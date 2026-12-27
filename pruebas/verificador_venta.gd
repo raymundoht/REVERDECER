@@ -71,16 +71,18 @@ static func precios_y_reutilizable(punto: Node3D, raiz: Node) -> Dictionary:
 	}
 
 
-static func modelo_punto_venta_valido(punto: Node3D, centro: Vector3, radio: float, origen_jugador: Vector3) -> Dictionary:
+static func modelo_punto_venta_valido(punto: Node3D, planeta: Node3D, origen_jugador: Vector3) -> Dictionary:
 	var visual: Node3D = punto.get_node_or_null("CuerpoVisual") as Node3D
 	var partes_ok: bool = visual != null
 	for nombre: String in ["CuerpoCrema", "PlacaPetroleo", "SimboloCian", "LuzAmbar", "InteriorBoca", "TuboCian"]:
 		var malla: MeshInstance3D = visual.get_node_or_null(nombre) as MeshInstance3D if visual != null else null
 		partes_ok = partes_ok and malla != null and malla.mesh != null
+	var centro: Vector3 = planeta.global_position
 	var triangulos: int = 0
 	var min_y: float = INF
 	var max_y: float = -INF
 	var min_dist: float = INF
+	var radio_relieve: float = planeta.call("radio_en_direccion", punto.global_position - centro) as float
 	for nodo: Node in visual.find_children("*", "MeshInstance3D", true, false):
 		var instancia: MeshInstance3D = nodo as MeshInstance3D
 		if instancia.mesh == null:
@@ -99,7 +101,7 @@ static func modelo_punto_venta_valido(punto: Node3D, centro: Vector3, radio: flo
 		"partes": partes_ok,
 		"triangulos": triangulos,
 		"altura_ok": (max_y - min_y) >= 1.75 and (max_y - min_y) <= 1.95,
-		"apoyado": absf(punto.global_position.distance_to(centro) - radio) < 0.01 and absf(min_dist - radio) < 0.015 and punto.global_basis.y.dot(arriba) > 0.999,
+		"apoyado": absf(punto.global_position.distance_to(centro) - radio_relieve) < 0.01 and absf(min_dist - radio_relieve) < 0.015 and punto.global_basis.y.dot(arriba) > 0.999,
 		"frente_ok": (punto.call("direccion_frente") as Vector3).dot(hacia_inicio.normalized()) > 0.9,
 		"colision_sencilla": colision != null and colision.get_child_count() == 1,
 	}

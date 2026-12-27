@@ -10,6 +10,7 @@ var _fallos: int = 0
 var _cambios: int = 0
 var _centro := Vector3.ZERO
 var _radio: float = 358.0
+var _planeta: Node3D = null
 var _jugador: CharacterBody3D = null
 var _pinza: Node3D = null
 var _mochila: Node = null
@@ -30,6 +31,7 @@ func _probar() -> void:
 	root.add_child(escena)
 	await _esperar(4)
 	var planeta: Node3D = escena.get_node("Planeta") as Node3D
+	_planeta = planeta
 	_centro = planeta.global_position
 	_radio = planeta.get("radio") as float
 	_jugador = escena.get_node("Jugador") as CharacterBody3D
@@ -51,7 +53,7 @@ func _probar() -> void:
 	var py: Dictionary = Verif.precios_y_reutilizable(_punto, root)
 	_comprobar("precios en Resource: metal 2, vidrio 1, plastico 1 y configurables", py["precios_ok"] as bool)
 	_comprobar("el punto de venta es una escena reutilizable", py["reutilizable"] as bool)
-	var info: Dictionary = Verif.modelo_punto_venta_valido(_punto, _centro, _radio, _centro + Vector3.UP * _radio)
+	var info: Dictionary = Verif.modelo_punto_venta_valido(_punto, _planeta, _centro + Vector3.UP * _radio)
 	_comprobar("modelo provisional de 1.85 m, <1500 tris (%d), apoyado y orientado" % (info["triangulos"] as int), (info["partes"] as bool) and (info["triangulos"] as int) > 50 and (info["triangulos"] as int) < 1500 and (info["altura_ok"] as bool) and (info["apoyado"] as bool) and (info["frente_ok"] as bool) and (info["colision_sencilla"] as bool))
 	_comprobar("interfaz muestra creditos junto a la mochila, con acentos y sin bloquear raton", Verif.interfaz_venta_valida(_interfaz) and (_interfaz.call("texto_creditos") as String) == "0")
 	_comprobar("creditos: ingresar, gastar, rechaza sin saldo, nunca negativo y emite senal", Verif.probar_creditos(_creditos, _interfaz))
@@ -95,7 +97,7 @@ func _revisar_doble_y_animacion() -> void:
 	await _recoger_lote(lote.slice(0, 3))
 	var en_vuelo: RefCounted = lote[3]
 	await _ubicar_en_punto(Vector3(0.0, 0.0, -1.8))
-	VerifMochila.colocar_delante(_mundo, en_vuelo, _jugador, _radio, 1.0)
+	VerifMochila.colocar_delante(_mundo, en_vuelo, _jugador, _planeta, 1.0)
 	await _esperar(1)
 	var saldo_ini: int = _creditos.call("saldo") as int
 	var esperado: int = _interfaz.call("total_interaccion_mostrado") as int
@@ -155,9 +157,9 @@ func _ubicar_en_punto(local_pos: Vector3, local_obj: Vector3 = Vector3.ZERO) -> 
 
 
 func _recoger_lote(lote: Array[RefCounted]) -> void:
-	VerifMochila.apartar_zona(_mundo, _jugador.global_position, 5.0, _radio)
+	VerifMochila.apartar_zona(_mundo, _jugador.global_position, 5.0, _planeta)
 	for indice: int in lote.size():
-		VerifMochila.colocar_delante(_mundo, lote[indice], _jugador, _radio, 0.8 + float(indice) * 0.06)
+		VerifMochila.colocar_delante(_mundo, lote[indice], _jugador, _planeta, 0.8 + float(indice) * 0.06)
 	await _esperar(2)
 	for _i: int in lote.size():
 		await _mantener(KEY_E, 2)

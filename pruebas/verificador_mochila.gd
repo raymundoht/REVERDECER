@@ -106,40 +106,47 @@ static func mochila_visual_completa(jugador: Node3D) -> bool:
 	return true
 
 
-static func apartar_zona(mundo: Node3D, centro: Vector3, radio_zona: float, radio_planeta: float) -> void:
+static func apartar_zona(mundo: Node3D, centro: Vector3, radio_zona: float, planeta: Node3D) -> void:
 	var destino_base: Vector3 = Geometria.vertical(-centro, Vector3.ZERO)
 	if destino_base.is_zero_approx():
 		destino_base = Vector3.RIGHT
+	var normal_dest: Vector3 = planeta.call("normal_en_direccion", destino_base) as Vector3
 	for cercano: RefCounted in mundo.call("todos_en_radio", centro, radio_zona) as Array:
 		var id: int = cercano.get("id") as int
 		var datos: Resource = mundo.call("datos_tipo", cercano.get("tipo") as int) as Resource
 		var altura: float = datos.get("altura_apoyo") as float
 		var orientacion: Basis = cercano.get("orientacion") as Basis
+		var normal_orig: Vector3 = planeta.call("normal_en_direccion", cercano.get("posicion") as Vector3) as Vector3
 		var nueva_ori: Basis = Geometria.transportar_marco(
-			orientacion, (cercano.get("posicion") as Vector3).normalized(), destino_base
+			orientacion, normal_orig, normal_dest
 		).scaled_local(orientacion.get_scale())
-		mundo.call("devolver_al_suelo", id, destino_base * (radio_planeta + altura), nueva_ori)
+		var pos_dest: Vector3 = planeta.call("punto_superficie", destino_base, altura) as Vector3
+		mundo.call("devolver_al_suelo", id, pos_dest, nueva_ori)
 
 
 static func colocar_delante(
 	mundo: Node3D,
 	registro: RefCounted,
 	jugador: Node3D,
-	radio: float,
+	planeta: Node3D,
 	distancia: float
 ) -> void:
+	var radio: float = planeta.get("radio") as float
 	var datos: Resource = mundo.call("datos_tipo", registro.get("tipo") as int) as Resource
 	var altura: float = datos.get("altura_apoyo") as float
 	var frente: Vector3 = -jugador.get_node("Cuerpo").global_basis.z
-	var superficie: Vector3 = Geometria.desplazar_sobre_superficie(
+	var superficie_esf: Vector3 = Geometria.desplazar_sobre_superficie(
 		jugador.global_position, frente * distancia, Vector3.ZERO, radio
 	)
-	var arriba: Vector3 = superficie.normalized()
+	var dir_dest: Vector3 = superficie_esf.normalized()
+	var normal_dest: Vector3 = planeta.call("normal_en_direccion", dir_dest) as Vector3
+	var normal_orig: Vector3 = planeta.call("normal_en_direccion", registro.get("posicion") as Vector3) as Vector3
 	var orientacion_previa: Basis = registro.get("orientacion") as Basis
 	var postura: Basis = Geometria.transportar_marco(
-		orientacion_previa, (registro.get("posicion") as Vector3).normalized(), arriba
+		orientacion_previa, normal_orig, normal_dest
 	).scaled_local(orientacion_previa.get_scale())
-	mundo.call("devolver_al_suelo", registro.get("id") as int, superficie + arriba * altura, postura)
+	var pos_dest: Vector3 = planeta.call("punto_superficie", dir_dest, altura) as Vector3
+	mundo.call("devolver_al_suelo", registro.get("id") as int, pos_dest, postura)
 
 
 static func buscar_por_nombre(mundo: Node3D, nombre_buscado: String) -> RefCounted:
@@ -153,14 +160,17 @@ static func buscar_por_nombre(mundo: Node3D, nombre_buscado: String) -> RefCount
 static func postura_abajo_valida(
 	mundo: Node3D,
 	registro: RefCounted,
-	radio: float,
+	planeta: Node3D,
 	tumbado: bool
 ) -> bool:
 	var pos: Vector3 = registro.get("posicion") as Vector3
 	var alt: float = (mundo.call("datos_tipo", registro.get("tipo") as int) as Resource).get("altura_apoyo") as float
-	var arriba: Vector3 = pos.normalized()
-	if absf(pos.length() - (radio + alt)) >= 0.01 or arriba.dot(Vector3.DOWN) <= 0.99:
+	var dir: Vector3 = pos.normalized()
+	var muestra: Dictionary = planeta.call("muestrear_superficie", dir) as Dictionary
+	var normal: Vector3 = muestra["normal"] as Vector3
+	var apoyo: Vector3 = dir * (muestra["radio"] as float)
+	if absf((pos - apoyo).dot(normal) - alt) >= 0.01 or dir.dot(Vector3.DOWN) <= 0.99:
 		return false
 	var eje_y: Vector3 = (registro.get("orientacion") as Basis).y.normalized()
-	return absf(eje_y.dot(arriba)) < 0.2 if tumbado else eje_y.dot(arriba) > 0.95
+	return absf(eje_y.dot(normal)) < 0.2 if tumbado else eje_y.dot(normal) > 0.95
 

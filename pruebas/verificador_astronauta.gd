@@ -90,19 +90,20 @@ static func limites_y_locales(raiz: Node3D, excluir_antena: bool) -> Vector2:
 	return Vector2(min_y, max_y)
 
 
-static func altura_pies_sobre_suelo(cuerpo: Node3D, centro_planeta: Vector3, radio: float) -> Vector2:
+static func altura_pies_sobre_suelo(cuerpo: Node3D, centro_planeta: Vector3, planeta: Node3D) -> Vector2:
 	var pie_izq: MeshInstance3D = cuerpo.get_node("Cadera/MusloIzquierdo/RodillaIzquierda/PieIzquierdo/MallaPieIzq") as MeshInstance3D
 	var pie_der: MeshInstance3D = cuerpo.get_node("Cadera/MusloDerecho/RodillaDerecha/PieDerecho/MallaPieDer") as MeshInstance3D
 	return Vector2(
-		_min_altura_malla(pie_izq, centro_planeta, radio),
-		_min_altura_malla(pie_der, centro_planeta, radio)
+		_min_altura_malla(pie_izq, centro_planeta, planeta),
+		_min_altura_malla(pie_der, centro_planeta, planeta),
 	)
 
 
-static func _min_altura_malla(inst: MeshInstance3D, centro: Vector3, radio: float) -> float:
+static func _min_altura_malla(inst: MeshInstance3D, centro: Vector3, planeta: Node3D) -> float:
 	var min_h: float = INF
 	for v: Vector3 in inst.mesh.get_faces():
-		var h: float = inst.to_global(v).distance_to(centro) - radio
+		var global: Vector3 = inst.to_global(v)
+		var h: float = global.distance_to(centro) - (planeta.call("radio_en_direccion", global) as float)
 		min_h = minf(min_h, h)
 	return min_h
 

@@ -88,7 +88,7 @@ static func revisar_apoyo_visual(
 	padre: Node
 ) -> bool:
 	var centro: Vector3 = planeta.global_position
-	var radio: float = planeta.get("radio") as float
+	var radio: float = planeta.call("radio_en_direccion", Vector3.UP) as float
 	var contenedor := Node3D.new()
 	padre.add_child(contenedor)
 	var correcto: bool = true

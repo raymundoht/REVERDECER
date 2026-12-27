@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="DatosRelieve" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/datos_relieve.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/zona_llana.gd" id="2"]
+
+[sub_resource type="Resource" id="zona_inicio"]
+script = ExtResource("2")
+nombre = "base_inicio"
+direccion = Vector3(0, 1, 0)
+radio_llano = 34.0
+ancho_transicion = 26.0
+altura_objetivo = 0.0
+excluir_residuos = false
+
+[sub_resource type="Resource" id="zona_nave"]
+script = ExtResource("2")
+nombre = "base_nave"
+direccion = Vector3(0.0329, 0.9985, -0.0424)
+radio_llano = 32.0
+ancho_transicion = 26.0
+altura_objetivo = 0.0
+excluir_residuos = false
+
+[sub_resource type="Resource" id="tienda_este"]
+script = ExtResource("2")
+nombre = "tienda_este"
+direccion = Vector3(0.9397, 0.0, 0.342)
+radio_llano = 16.0
+ancho_transicion = 24.0
+altura_objetivo = 0.0
+excluir_residuos = true
+
+[sub_resource type="Resource" id="tienda_oeste"]
+script = ExtResource("2")
+nombre = "tienda_oeste"
+direccion = Vector3(-0.766, 0.0, 0.6428)
+radio_llano = 16.0
+ancho_transicion = 24.0
+altura_objetivo = 0.0
+excluir_residuos = true
+
+[sub_resource type="Resource" id="tienda_norte"]
+script = ExtResource("2")
+nombre = "tienda_norte"
+direccion = Vector3(-0.1736, 0.0, -0.9848)
+radio_llano = 16.0
+ancho_transicion = 24.0
+altura_objetivo = 0.0
+excluir_residuos = true
+
+[sub_resource type="Resource" id="tienda_sur"]
+script = ExtResource("2")
+nombre = "tienda_sur"
+direccion = Vector3(0.12, -0.9855, 0.12)
+radio_llano = 16.0
+ancho_transicion = 24.0
+altura_objetivo = 0.0
+excluir_residuos = true
+
+[resource]
+script = ExtResource("1")
+semilla = 2026
+altura_maxima = 42.0
+profundidad_valle = 11.5
+cantidad_montanas = 22
+cantidad_mesetas = 8
+cantidad_canones = 3
+ondulacion_llanura = 3.4
+pendiente_maxima_grados = 38.0
+color_ocre = Color(0.737255, 0.431373, 0.270588, 1)
+color_terracota = Color(0.819608, 0.364706, 0.192157, 1)
+color_meseta_cima = Color(0.839216, 0.52549, 0.333333, 1)
+color_valle = Color(0.545098, 0.27451, 0.188235, 1)
+color_roca = Color(0.533333, 0.454902, 0.537255, 1)
+color_cumbre = Color(0.898039, 0.768627, 0.654902, 1)
+zonas_llanas = [SubResource("zona_inicio"), SubResource("zona_nave"), SubResource("tienda_este"), SubResource("tienda_oeste"), SubResource("tienda_norte"), SubResource("tienda_sur")]

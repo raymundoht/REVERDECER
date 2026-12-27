@@ -30,11 +30,11 @@ func _probar() -> void:
 	_comprobar("la generacion tarda menos de 2 s", (mundo.get("tiempo_generacion_ms") as int) < 2000)
 	_revisar_catalogo(mundo, planeta, registros)
 	_revisar_reparto_y_cobertura(mundo, registros, radio)
-	_revisar_apoyo_y_distancia(mundo, registros, radio)
+	_revisar_apoyo_y_distancia(mundo, planeta, registros, radio)
 	await _revisar_renderizado(escena, mundo)
 	await _revisar_semilla(mundo, registros)
-	_revisar_consultas(mundo, registros)
-	_revisar_retirar_y_devolver(mundo, radio)
+	_revisar_consultas(mundo, planeta, registros)
+	_revisar_retirar_y_devolver(mundo, planeta, radio)
 	_terminar()
 
 
@@ -76,14 +76,17 @@ func _revisar_reparto_y_cobertura(mundo: Node3D, registros: Array, radio: float)
 	_comprobar("el inicio tiene residuos accesibles", mundo.call("mas_cercano", inicio, 20.0) != null)
 
 
-func _revisar_apoyo_y_distancia(mundo: Node3D, registros: Array, radio: float) -> void:
+func _revisar_apoyo_y_distancia(mundo: Node3D, planeta: Node3D, registros: Array, radio: float) -> void:
 	var apoyados: bool = true
 	var lejos: bool = true
 	for registro: RefCounted in registros:
 		var datos: Resource = mundo.call("datos_tipo", registro.get("tipo") as int) as Resource
 		var posicion: Vector3 = registro.get("posicion") as Vector3
+		var muestra: Dictionary = planeta.call("muestrear_superficie", posicion) as Dictionary
+		var apoyo: Vector3 = posicion.normalized() * (muestra["radio"] as float)
+		var normal: Vector3 = muestra["normal"] as Vector3
 		apoyados = apoyados and absf(
-			posicion.length() - (radio + (datos.get("altura_apoyo") as float))
+			(posicion - apoyo).dot(normal) - (datos.get("altura_apoyo") as float)
 		) < 0.003
 		var angulo: float = acos(clampf(posicion.normalized().dot(Vector3.UP), -1.0, 1.0))
 		lejos = lejos and angulo * radio >= 2.0
@@ -135,9 +138,9 @@ func _revisar_semilla(mundo: Node3D, registros: Array) -> void:
 	await _esperar(1)
 
 
-func _revisar_consultas(mundo: Node3D, registros: Array) -> void:
-	for consulta: Array in [[Vector3.UP * 358.1, 20.0], [Vector3.RIGHT * 358.1, 45.0], [Vector3.FORWARD * 358.1, 80.0]]:
-		var posicion: Vector3 = consulta[0] as Vector3
+func _revisar_consultas(mundo: Node3D, planeta: Node3D, registros: Array) -> void:
+	for consulta: Array in [[Vector3.UP, 20.0], [Vector3.RIGHT, 45.0], [Vector3.FORWARD, 80.0]]:
+		var posicion: Vector3 = planeta.call("punto_superficie", consulta[0] as Vector3, 0.1) as Vector3
 		var radio: float = consulta[1] as float
 		var indexados: Array = mundo.call("todos_en_radio", posicion, radio) as Array
 		var brutos: Array[int] = Verificador.ids_en_radio_fuerza_bruta(registros, posicion, radio)
@@ -147,8 +150,8 @@ func _revisar_consultas(mundo: Node3D, registros: Array) -> void:
 		_comprobar("el mas cercano coincide con fuerza bruta", cercano == bruto)
 
 
-func _revisar_retirar_y_devolver(mundo: Node3D, radio: float) -> void:
-	var inicio := Vector3.UP * (radio + 0.1)
+func _revisar_retirar_y_devolver(mundo: Node3D, planeta: Node3D, radio: float) -> void:
+	var inicio: Vector3 = planeta.call("punto_superficie", Vector3.UP, 0.1) as Vector3
 	var registro: RefCounted = mundo.call("mas_cercano", inicio, 20.0) as RefCounted
 	var id: int = registro.get("id") as int
 	var antes_instancias: int = Verificador.instancias_visibles_detalle(mundo)
@@ -160,11 +163,11 @@ func _revisar_retirar_y_devolver(mundo: Node3D, radio: float) -> void:
 	_comprobar("retirar oculta el punto lejano", not Verificador.punto_lejano_visible(mundo, registro))
 	_comprobar("retirar no produce tiron", retiro_ms < 5.0)
 	_comprobar("lo retirado desaparece de consultas", not Verificador.ids_consulta(mundo.call("todos_en_radio", inicio, 20.0) as Array).has(id))
-	var superficie: Vector3 = Geometria.desplazar_sobre_superficie(
+	var dir_dev: Vector3 = Geometria.desplazar_sobre_superficie(
 		Vector3.UP * radio, Vector3.RIGHT * 3.0, Vector3.ZERO, radio
-	)
+	).normalized()
 	var datos: Resource = mundo.call("datos_tipo", registro.get("tipo") as int) as Resource
-	var posicion: Vector3 = superficie + superficie.normalized() * (datos.get("altura_apoyo") as float)
+	var posicion: Vector3 = planeta.call("punto_superficie", dir_dev, datos.get("altura_apoyo") as float) as Vector3
 	_comprobar("devolver reactiva el residuo", mundo.call("devolver_al_suelo", id, posicion, registro.get("orientacion") as Basis))
 	_comprobar("devolver restaura instancia cercana y punto lejano", Verificador.instancias_visibles_detalle(mundo) == antes_instancias and Verificador.punto_lejano_visible(mundo, registro))
 	_comprobar("lo devuelto vuelve a las consultas", Verificador.ids_consulta(mundo.call("todos_en_radio", posicion, 0.5) as Array).has(id))

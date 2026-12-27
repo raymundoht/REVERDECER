@@ -1,6 +1,6 @@
 class_name Jugador
 extends CharacterBody3D
-## Mueve al personaje sobre la esfera con gravedad y marco local transportado.
+## Mueve al personaje sobre el relieve del planeta con vertical hacia el centro.
 
 const Geometria = preload("res://scripts/geometria_planetaria.gd")
 
@@ -42,12 +42,10 @@ func _physics_process(delta: float) -> void:
 		direccion * velocidad, aceleracion * delta
 	)
 	_actualizar_giro_cuerpo(direccion, delta)
-	velocity = _velocidad_tangencial - arriba * gravedad * delta
+	velocity = _velocidad_tangencial
 	move_and_slide()
 	var nueva_vertical: Vector3 = Geometria.vertical(global_position, centro)
-	global_position = Geometria.proyectar(
-		global_position, centro, _radio_planeta()
-	)
+	global_position = _punto_superficie(nueva_vertical)
 	global_basis = Geometria.transportar_marco(global_basis, arriba, nueva_vertical)
 	_velocidad_tangencial = Geometria.transportar_vector(
 		velocity - nueva_vertical * velocity.dot(nueva_vertical), arriba, nueva_vertical
@@ -63,7 +61,7 @@ func establecer_en_vertical(vertical_local: Vector3) -> void:
 	var arriba: Vector3 = vertical_local.normalized()
 	var frente: Vector3 = -global_basis.z
 	global_basis = Geometria.crear_marco(arriba, frente)
-	global_position = _planeta.global_position + arriba * _radio_planeta()
+	global_position = _punto_superficie(arriba)
 	_velocidad_tangencial = Vector3.ZERO
 	velocity = Vector3.ZERO
 	up_direction = arriba
@@ -88,13 +86,15 @@ func _proyectar_tangente(vector: Vector3, arriba: Vector3) -> Vector3:
 	return Vector3.ZERO if tangente.is_zero_approx() else tangente.normalized()
 
 
+func _punto_superficie(vertical_local: Vector3) -> Vector3:
+	if _planeta.has_method("punto_superficie"):
+		return _planeta.call("punto_superficie", vertical_local) as Vector3
+	return _planeta.global_position + vertical_local * (_planeta.get("radio") as float)
+
+
 func _buscar_planeta() -> void:
 	_planeta = get_tree().get_first_node_in_group("planeta") as Node3D
 
 
 func _centro_planeta() -> Vector3:
 	return _planeta.global_position if _planeta != null else Vector3.ZERO
-
-
-func _radio_planeta() -> float:
-	return _planeta.get("radio") as float

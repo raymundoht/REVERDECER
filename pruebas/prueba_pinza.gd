@@ -20,7 +20,7 @@ func _probar() -> void:
 
 	_comprobar("E activa la pinza con cualquier teclado", VerifMochila.accion_tecla_valida("usar_pinza", KEY_E))
 	_comprobar("Q suelta objetos con cualquier teclado", VerifMochila.accion_tecla_valida("soltar_objeto", KEY_Q))
-	var radio: float = escena.get_node("Planeta").get("radio") as float
+	var planeta: Node3D = escena.get_node("Planeta") as Node3D
 	var jugador: CharacterBody3D = escena.get_node("Jugador") as CharacterBody3D
 	var pinza: Node3D = jugador.get_node_or_null("Cuerpo/Pinza") as Node3D
 	var mochila: Node = jugador.get_node_or_null("Mochila")
@@ -44,12 +44,12 @@ func _probar() -> void:
 	var datos: Resource = mundo.call("datos_tipo", registro.get("tipo") as int) as Resource
 	var altura: float = datos.get("altura_apoyo") as float
 
-	_colocar_registro(mundo, id, jugador, radio, altura, 4.0, false)
+	_colocar_registro(mundo, id, jugador, planeta, altura, 4.0, false)
 	await _esperar(2)
 	await _pulsar(KEY_E)
 	_comprobar("no recoge un residuo fuera de alcance", not (pinza.call("esta_sujetando") as bool) and (mochila.call("cantidad") as int) == 0)
 
-	_colocar_registro(mundo, id, jugador, radio, altura, 1.0, true)
+	_colocar_registro(mundo, id, jugador, planeta, altura, 1.0, true)
 	await _esperar(2)
 	await _pulsar(KEY_E)
 	var recogido_atras: bool = (pinza.call("esta_sujetando") as bool) or (mochila.call("cantidad") as int) > 0
@@ -57,10 +57,10 @@ func _probar() -> void:
 	if recogido_atras:
 		await _pulsar(KEY_Q)
 
-	_colocar_registro(mundo, id, jugador, radio, altura, 1.2, false)
+	_colocar_registro(mundo, id, jugador, planeta, altura, 1.2, false)
 	await _esperar(2)
 	var orientacion_origen: Basis = registro.get("orientacion") as Basis
-	var vertical_origen: Vector3 = Geometria.vertical(registro.get("posicion") as Vector3, Vector3.ZERO)
+	var normal_origen: Vector3 = planeta.call("normal_en_direccion", registro.get("posicion") as Vector3) as Vector3
 	var instancias_antes: int = Verificador.instancias_visibles_detalle(mundo)
 	await _pulsar(KEY_E)
 	var sujeto: Node3D = pinza.call("objeto_sujeto") as Node3D
@@ -71,29 +71,34 @@ func _probar() -> void:
 	_comprobar("el residuo sujeto usa datos y altura propios", sujeto != null and sujeto.get("datos") == datos and is_equal_approx(sujeto.get("altura_apoyo") as float, altura))
 	_comprobar("el residuo sujeto no usa fisica individual", sujeto != null and not (sujeto is RigidBody3D) and sujeto.find_children("*", "CollisionShape3D", true, false).is_empty())
 	_comprobar("el residuo queda sujeto en el punto de sujecion", sujeto != null and sujeto.position.is_zero_approx())
-	_comprobar("el residuo sujeto no toca el planeta", sujeto != null and sujeto.global_position.length() - (radio + altura) > 0.01)
+	var radio_sujeto: float = planeta.call("radio_en_direccion", sujeto.global_position) as float if sujeto != null else 0.0
+	_comprobar("el residuo sujeto no toca el planeta", sujeto != null and sujeto.global_position.length() - (radio_sujeto + altura) > 0.01)
 
 	await _esperar(16)
 	_comprobar("tras la animacion corta entra en la mochila", punto_sujecion.get_child_count() == 0 and get_nodes_in_group("objetos_recogibles").is_empty() and not (pinza.call("esta_sujetando") as bool) and (mochila.call("cantidad") as int) == 1 and (mochila.call("contiene", id) as bool))
 
 	jugador.call("establecer_en_vertical", Vector3.RIGHT)
 	await _esperar(2)
+	var dir_dest: Vector3 = Geometria.vertical(punto_sujecion.global_position, Vector3.ZERO)
+	var normal_dest: Vector3 = planeta.call("normal_en_direccion", dir_dest) as Vector3
 	var orientacion_esperada: Basis = Geometria.transportar_marco(
-		orientacion_origen, vertical_origen, Geometria.vertical(punto_sujecion.global_position, Vector3.ZERO)
+		orientacion_origen, normal_origen, normal_dest
 	).scaled_local(orientacion_origen.get_scale())
 	await _pulsar(KEY_Q)
 	_comprobar("al soltar deja de existir el nodo sujeto", punto_sujecion.get_child_count() == 0 and get_nodes_in_group("objetos_recogibles").is_empty() and not (pinza.call("esta_sujetando") as bool) and (mochila.call("cantidad") as int) == 0)
 	_comprobar("al soltar vuelve a los datos del almacen", registro.get("en_suelo") as bool)
 	_comprobar("al soltar reaparece en el punto lejano", Verificador.punto_lejano_visible(mundo, registro))
-	_comprobar("lo soltado se apoya segun la altura de sus datos", absf((registro.get("posicion") as Vector3).length() - (radio + altura)) < 0.01)
+	var esp_soltado: Vector3 = planeta.call("punto_superficie", dir_dest, altura) as Vector3
+	_comprobar("lo soltado se apoya segun la altura de sus datos", (registro.get("posicion") as Vector3).distance_to(esp_soltado) < 0.01)
 	_comprobar("lo soltado conserva su orientacion al volver a datos", (registro.get("orientacion") as Basis).is_equal_approx(orientacion_esperada))
 
-	await _probar_nueve_tipos(mundo, jugador, pinza, mochila, punto_sujecion, radio)
+	await _probar_nueve_tipos(mundo, jugador, pinza, mochila, punto_sujecion, planeta)
 	_terminar()
 
 
-func _probar_nueve_tipos(mundo: Node3D, jugador: CharacterBody3D, pinza: Node3D, mochila: Node, punto_sujecion: Node3D, radio: float) -> void:
+func _probar_nueve_tipos(mundo: Node3D, jugador: CharacterBody3D, pinza: Node3D, mochila: Node, punto_sujecion: Node3D, planeta: Node3D) -> void:
 	const TUMBADOS: Array[String] = ["Lata azul aplastada", "Botella PET aplastada"]
+	var radio: float = planeta.get("radio") as float
 	var por_tipo: Dictionary = {}
 	for r: RefCounted in mundo.call("obtener_registros") as Array:
 		var t: int = r.get("tipo") as int
@@ -112,25 +117,29 @@ func _probar_nueve_tipos(mundo: Node3D, jugador: CharacterBody3D, pinza: Node3D,
 		var datos: Resource = mundo.call("datos_tipo", t) as Resource
 		var nombre: String = datos.get("nombre") as String
 		var altura: float = datos.get("altura_apoyo") as float
-		var superficie: Vector3 = Geometria.desplazar_sobre_superficie(jugador.global_position, -jugador.global_basis.z * 1.2, Vector3.ZERO, radio)
-		var arriba: Vector3 = superficie.normalized()
+		var dir: Vector3 = Geometria.desplazar_sobre_superficie(jugador.global_position, -jugador.global_basis.z * 1.2, Vector3.ZERO, radio).normalized()
+		var normal_dest: Vector3 = planeta.call("normal_en_direccion", dir) as Vector3
+		var normal_orig: Vector3 = planeta.call("normal_en_direccion", reg.get("posicion") as Vector3) as Vector3
 		var orientacion_previa: Basis = reg.get("orientacion") as Basis
-		var postura: Basis = Geometria.transportar_marco(orientacion_previa, (reg.get("posicion") as Vector3).normalized(), arriba).scaled_local(orientacion_previa.get_scale())
-		mundo.call("devolver_al_suelo", reg.get("id") as int, superficie + arriba * altura, postura)
+		var postura: Basis = Geometria.transportar_marco(orientacion_previa, normal_orig, normal_dest).scaled_local(orientacion_previa.get_scale())
+		mundo.call("devolver_al_suelo", reg.get("id") as int, planeta.call("punto_superficie", dir, altura) as Vector3, postura)
 		var eje_antes: Vector3 = postura.y.normalized()
 		pinza.call("recoger")
 		var nodo: Node3D = pinza.call("objeto_sujeto") as Node3D
 		recoge_todos = recoge_todos and nodo != null and nodo.get_parent() == punto_sujecion
 		if nombre in TUMBADOS and nodo != null:
-			tumbados_ok = tumbados_ok and absf(nodo.global_basis.y.normalized().dot(arriba)) < 0.2
+			tumbados_ok = tumbados_ok and absf(nodo.global_basis.y.normalized().dot(normal_dest)) < 0.2
 		await _esperar(18)
 		recoge_todos = recoge_todos and (mochila.call("cantidad") as int) == 1
 		pinza.call("soltar_ultimo")
-		suelta_todos = suelta_todos and punto_sujecion.get_child_count() == 0 and (mochila.call("esta_vacia") as bool) and (reg.get("en_suelo") as bool) and absf((reg.get("posicion") as Vector3).length() - (radio + altura)) < 0.01
+		var pos_fin: Vector3 = reg.get("posicion") as Vector3
+		var muestra_fin: Dictionary = planeta.call("muestrear_superficie", pos_fin) as Dictionary
+		var apoyo_fin: Vector3 = pos_fin.normalized() * (muestra_fin["radio"] as float)
+		var normal_fin: Vector3 = muestra_fin["normal"] as Vector3
+		suelta_todos = suelta_todos and punto_sujecion.get_child_count() == 0 and (mochila.call("esta_vacia") as bool) and (reg.get("en_suelo") as bool) and absf((pos_fin - apoyo_fin).dot(normal_fin) - altura) < 0.01
 		if nombre in TUMBADOS:
-			var arriba_fin: Vector3 = (reg.get("posicion") as Vector3).normalized()
 			var eje_fin: Vector3 = (reg.get("orientacion") as Basis).y.normalized()
-			tumbados_ok = tumbados_ok and absf(eje_fin.dot(arriba_fin)) < 0.2 and eje_antes.dot(eje_fin) > 0.95
+			tumbados_ok = tumbados_ok and absf(eje_fin.dot(normal_fin)) < 0.2 and eje_antes.dot(eje_fin) > 0.95
 		mundo.call("retirar", reg.get("id") as int)
 	_comprobar("la pinza recoge los nueve tipos", recoge_todos)
 	_comprobar("la pinza suelta los nueve tipos apoyados", suelta_todos)
@@ -142,11 +151,12 @@ func _despejar_zona(mundo: Node3D, centro: Vector3, radio: float) -> void:
 		mundo.call("retirar", cercano.get("id") as int)
 
 
-func _colocar_registro(mundo: Node3D, id: int, jugador: Node3D, radio: float, altura: float, distancia: float, detras: bool) -> void:
+func _colocar_registro(mundo: Node3D, id: int, jugador: Node3D, planeta: Node3D, altura: float, distancia: float, detras: bool) -> void:
+	var radio: float = planeta.get("radio") as float
 	var frente: Vector3 = -jugador.global_basis.z * (-1.0 if detras else 1.0)
-	var superficie: Vector3 = Geometria.desplazar_sobre_superficie(jugador.global_position, frente * distancia, Vector3.ZERO, radio)
-	var arriba: Vector3 = superficie.normalized()
-	mundo.call("devolver_al_suelo", id, superficie + arriba * altura, Geometria.crear_marco(arriba, frente))
+	var dir: Vector3 = Geometria.desplazar_sobre_superficie(jugador.global_position, frente * distancia, Vector3.ZERO, radio).normalized()
+	var normal: Vector3 = planeta.call("normal_en_direccion", dir) as Vector3
+	mundo.call("devolver_al_suelo", id, planeta.call("punto_superficie", dir, altura) as Vector3, Geometria.crear_marco(normal, frente))
 
 
 func _pulsar(tecla: Key) -> void:

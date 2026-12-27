@@ -71,7 +71,7 @@ static func caras_horarias_hacia_fuera(nave: Node3D) -> bool:
 	return comprobados > 0
 
 
-static func apoyo_sin_flotar(nave: Node3D, centro: Vector3, radio: float) -> bool:
+static func apoyo_sin_flotar(nave: Node3D, centro: Vector3, planeta: Node3D) -> bool:
 	var casco: MeshInstance3D = nave.get_node("CuerpoVisual/Casco") as MeshInstance3D
 	var metal: MeshInstance3D = nave.get_node("CuerpoVisual/MetalOscuro") as MeshInstance3D
 	if casco == null or casco.mesh == null or metal == null or metal.mesh == null:
@@ -80,18 +80,20 @@ static func apoyo_sin_flotar(nave: Node3D, centro: Vector3, radio: float) -> boo
 	var min_centro: float = INF
 	var min_proa: float = INF
 	for v: Vector3 in casco.mesh.get_faces():
-		var dist: float = casco.to_global(v).distance_to(centro)
+		var vg: Vector3 = casco.to_global(v)
+		var delta_r: float = vg.distance_to(centro) - (planeta.call("radio_en_direccion", vg - centro) as float)
 		if v.x < -6.0:
-			min_popa = minf(min_popa, dist)
+			min_popa = minf(min_popa, delta_r)
 		elif v.x > 6.0:
-			min_proa = minf(min_proa, dist)
+			min_proa = minf(min_proa, delta_r)
 		else:
-			min_centro = minf(min_centro, dist)
+			min_centro = minf(min_centro, delta_r)
 	var min_punta_rampa: float = INF
 	for v: Vector3 in metal.mesh.get_faces():
 		if v.z < -4.8:
-			min_punta_rampa = minf(min_punta_rampa, metal.to_global(v).distance_to(centro))
-	return min_popa <= radio and min_centro <= radio and min_proa <= radio and min_punta_rampa <= radio
+			var vg: Vector3 = metal.to_global(v)
+			min_punta_rampa = minf(min_punta_rampa, vg.distance_to(centro) - (planeta.call("radio_en_direccion", vg - centro) as float))
+	return min_popa <= 0.0 and min_centro <= 0.0 and min_proa <= 0.0 and min_punta_rampa <= 0.0
 
 
 static func visible_sin_tapar_residuos(nave: Node3D, jugador: CharacterBody3D, residuos_frente: Vector3) -> Dictionary:
@@ -123,7 +125,7 @@ static func punto_dentro_nave(nave: Node3D, punto_global: Vector3) -> bool:
 	return en_casco or en_turbinas or en_rampa
 
 
-static func marcadores_validos(nave: Node3D, centro: Vector3, radio: float) -> Dictionary:
+static func marcadores_validos(nave: Node3D, centro: Vector3, planeta: Node3D) -> Dictionary:
 	var venta: Marker3D = nave.call("punto_venta") as Marker3D
 	var estaciones: Array = nave.call("estaciones_mejora") as Array
 	var muelles: Array = nave.call("muelles_robot") as Array
@@ -139,7 +141,8 @@ static func marcadores_validos(nave: Node3D, centro: Vector3, radio: float) -> D
 	for i: int in todos.size():
 		var pos: Vector3 = todos[i].global_position
 		var arriba: Vector3 = (pos - centro).normalized()
-		sobre_suelo = sobre_suelo and absf(pos.distance_to(centro) - radio) < 0.01 and todos[i].global_basis.y.dot(arriba) > 0.999
+		var radio_local: float = planeta.call("radio_en_direccion", pos - centro) as float
+		sobre_suelo = sobre_suelo and absf(pos.distance_to(centro) - radio_local) < 0.01 and todos[i].global_basis.y.dot(arriba) > 0.999
 		frente_nave = (
 			frente_nave and nave.to_local(pos).z < -3.2
 			and not (nave.call("esta_en_huella", pos) as bool)

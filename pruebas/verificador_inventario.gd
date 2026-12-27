@@ -165,10 +165,14 @@ static func ventana_cabe_y_acentos(ventana: Node) -> bool:
 	return tam.x <= 1152.0 and tam.y <= 648.0 and tam.x >= 700.0 and tam.y >= 420.0 and fuente != null and fuente.has_char("ó".unicode_at(0)) and fuente.has_char("á".unicode_at(0))
 
 
-static func apoyado_en_suelo(mundo: Node3D, id: int, radio: float) -> bool:
+static func apoyado_en_suelo(mundo: Node3D, id: int, planeta: Node3D) -> bool:
 	var reg: RefCounted = (mundo.call("obtener_registros") as Array)[id] as RefCounted
 	var alt: float = (mundo.call("datos_tipo", reg.get("tipo") as int) as Resource).get("altura_apoyo") as float
-	return (reg.get("en_suelo") as bool) and absf((reg.get("posicion") as Vector3).length() - (radio + alt)) < 0.01
+	var pos: Vector3 = reg.get("posicion") as Vector3
+	var muestra: Dictionary = planeta.call("muestrear_superficie", pos) as Dictionary
+	var normal: Vector3 = muestra["normal"] as Vector3
+	var apoyo: Vector3 = pos.normalized() * (muestra["radio"] as float)
+	return (reg.get("en_suelo") as bool) and absf((pos - apoyo).dot(normal) - alt) < 0.01
 
 
 static func nave_coincide(ventana: Node, almacen: Node) -> bool:

@@ -19,7 +19,7 @@ func _probar() -> void:
 	root.add_child(escena)
 	await _esperar(3)
 
-	var radio: float = escena.get_node("Planeta").get("radio") as float
+	var planeta: Node3D = escena.get_node("Planeta") as Node3D
 	var jugador: CharacterBody3D = escena.get_node("Jugador") as CharacterBody3D
 	var pinza: Node3D = jugador.get_node("Cuerpo/Pinza") as Node3D
 	var mochila: Node = jugador.get_node_or_null("Mochila")
@@ -37,10 +37,10 @@ func _probar() -> void:
 	mochila.connect("cambiada", func() -> void: _cambios += 1)
 	mochila.connect("llena", func() -> void: _avisos_llena += 1)
 	_probar_capacidad_configurable(mochila, interfaz)
-	await _probar_movimiento_durante_animacion(mundo, jugador, pinza, mochila, radio)
-	await _probar_llenar_rechazar_y_sacar(mundo, jugador, pinza, mochila, interfaz, radio)
-	await _probar_pulsaciones_rapidas_y_vaciar(mundo, jugador, pinza, mochila, interfaz, radio)
-	await _probar_cara_inferior(mundo, jugador, pinza, mochila, interfaz, radio)
+	await _probar_movimiento_durante_animacion(mundo, jugador, pinza, mochila, planeta)
+	await _probar_llenar_rechazar_y_sacar(mundo, jugador, pinza, mochila, interfaz, planeta)
+	await _probar_pulsaciones_rapidas_y_vaciar(mundo, jugador, pinza, mochila, interfaz, planeta)
+	await _probar_cara_inferior(mundo, jugador, pinza, mochila, interfaz, planeta)
 	_terminar()
 
 
@@ -54,11 +54,11 @@ func _probar_capacidad_configurable(mochila: Node, interfaz: Node) -> void:
 	_comprobar("la capacidad es configurable por Resource (12 -> 40)", ok_40 and (mochila.call("capacidad") as int) == 12 and (interfaz.call("texto_contador") as String) == "0/12")
 
 
-func _probar_movimiento_durante_animacion(mundo: Node3D, jugador: CharacterBody3D, pinza: Node3D, mochila: Node, radio: float) -> void:
+func _probar_movimiento_durante_animacion(mundo: Node3D, jugador: CharacterBody3D, pinza: Node3D, mochila: Node, planeta: Node3D) -> void:
 	jugador.call("establecer_en_vertical", Vector3.UP)
 	await _esperar(2)
-	Verif.apartar_zona(mundo, jugador.global_position, 5.0, radio)
-	Verif.colocar_delante(mundo, (mundo.call("obtener_registros") as Array)[0] as RefCounted, jugador, radio, 1.1)
+	Verif.apartar_zona(mundo, jugador.global_position, 5.0, planeta)
+	Verif.colocar_delante(mundo, (mundo.call("obtener_registros") as Array)[0] as RefCounted, jugador, planeta, 1.1)
 	var pos_antes: Vector3 = jugador.global_position
 	_tecla(KEY_E, true)
 	await _esperar(1)
@@ -72,16 +72,16 @@ func _probar_movimiento_durante_animacion(mundo: Node3D, jugador: CharacterBody3
 	await _esperar(2)
 
 
-func _probar_llenar_rechazar_y_sacar(mundo: Node3D, jugador: CharacterBody3D, pinza: Node3D, mochila: Node, interfaz: Node, radio: float) -> void:
+func _probar_llenar_rechazar_y_sacar(mundo: Node3D, jugador: CharacterBody3D, pinza: Node3D, mochila: Node, interfaz: Node, planeta: Node3D) -> void:
 	jugador.call("establecer_en_vertical", Vector3.UP)
 	await _esperar(2)
-	Verif.apartar_zona(mundo, jugador.global_position, 5.0, radio)
+	Verif.apartar_zona(mundo, jugador.global_position, 5.0, planeta)
 	var registros: Array = mundo.call("obtener_registros") as Array
 	var lote: Array[RefCounted] = []
 	for indice: int in 13:
 		var reg: RefCounted = registros[indice] as RefCounted
 		lote.append(reg)
-		Verif.colocar_delante(mundo, reg, jugador, radio, 0.75 + float(indice) * 0.08)
+		Verif.colocar_delante(mundo, reg, jugador, planeta, 0.75 + float(indice) * 0.08)
 	await _esperar(2)
 	_cambios = 0
 	_avisos_llena = 0
@@ -110,16 +110,19 @@ func _probar_llenar_rechazar_y_sacar(mundo: Node3D, jugador: CharacterBody3D, pi
 		await _pulsar(KEY_Q)
 		var reg: RefCounted = registros[orden_recogido[indice]] as RefCounted
 		var altura: float = (mundo.call("datos_tipo", reg.get("tipo") as int) as Resource).get("altura_apoyo") as float
-		orden_ok = orden_ok and (reg.get("en_suelo") as bool) and absf((reg.get("posicion") as Vector3).length() - (radio + altura)) < 0.01 and Verif.invariante_conservacion(mundo, mochila, pinza, self) and Verif.interfaz_coincide(interfaz, mochila)
+		var pos_r: Vector3 = reg.get("posicion") as Vector3
+		var muestra: Dictionary = planeta.call("muestrear_superficie", pos_r) as Dictionary
+		var apoyo: Vector3 = pos_r.normalized() * (muestra["radio"] as float)
+		orden_ok = orden_ok and (reg.get("en_suelo") as bool) and absf((pos_r - apoyo).dot(muestra["normal"] as Vector3) - altura) < 0.01 and Verif.invariante_conservacion(mundo, mochila, pinza, self) and Verif.interfaz_coincide(interfaz, mochila)
 	await _pulsar(KEY_Q)
 	_comprobar("Q saca los 12 en orden LIFO apoyados y actualiza la interfaz", orden_ok and (mochila.call("esta_vacia") as bool) and Verif.invariante_conservacion(mundo, mochila, pinza, self))
 
 
-func _probar_pulsaciones_rapidas_y_vaciar(mundo: Node3D, jugador: CharacterBody3D, pinza: Node3D, mochila: Node, interfaz: Node, radio: float) -> void:
-	Verif.apartar_zona(mundo, jugador.global_position, 5.0, radio)
+func _probar_pulsaciones_rapidas_y_vaciar(mundo: Node3D, jugador: CharacterBody3D, pinza: Node3D, mochila: Node, interfaz: Node, planeta: Node3D) -> void:
+	Verif.apartar_zona(mundo, jugador.global_position, 5.0, planeta)
 	var registros: Array = mundo.call("obtener_registros") as Array
 	for indice: int in 16:
-		Verif.colocar_delante(mundo, registros[20 + indice] as RefCounted, jugador, radio, 0.8 + float(indice) * 0.05)
+		Verif.colocar_delante(mundo, registros[20 + indice] as RefCounted, jugador, planeta, 0.8 + float(indice) * 0.05)
 	await _esperar(1)
 	var rafaga: Array[Key] = []
 	for _i: int in 20:
@@ -145,14 +148,14 @@ func _probar_pulsaciones_rapidas_y_vaciar(mundo: Node3D, jugador: CharacterBody3
 	_comprobar("vaciar devuelve los ids, limpia la mochila y actualiza interfaz", vaciar_ok and Verif.invariante_conservacion(mundo, mochila, pinza, self))
 
 
-func _probar_cara_inferior(mundo: Node3D, jugador: CharacterBody3D, pinza: Node3D, mochila: Node, interfaz: Node, radio: float) -> void:
+func _probar_cara_inferior(mundo: Node3D, jugador: CharacterBody3D, pinza: Node3D, mochila: Node, interfaz: Node, planeta: Node3D) -> void:
 	jugador.call("establecer_en_vertical", Vector3.DOWN)
 	await _esperar(2)
-	Verif.apartar_zona(mundo, jugador.global_position, 5.0, radio)
+	Verif.apartar_zona(mundo, jugador.global_position, 5.0, planeta)
 	var de_pie: RefCounted = Verif.buscar_por_nombre(mundo, "Botella de vidrio")
 	var tumbado: RefCounted = Verif.buscar_por_nombre(mundo, "Lata azul aplastada")
-	Verif.colocar_delante(mundo, de_pie, jugador, radio, 0.95)
-	Verif.colocar_delante(mundo, tumbado, jugador, radio, 1.35)
+	Verif.colocar_delante(mundo, de_pie, jugador, planeta, 0.95)
+	Verif.colocar_delante(mundo, tumbado, jugador, planeta, 1.35)
 	await _esperar(2)
 	for _k: int in 2:
 		await _pulsar(KEY_E)
@@ -161,7 +164,7 @@ func _probar_cara_inferior(mundo: Node3D, jugador: CharacterBody3D, pinza: Node3
 	await _pulsar(KEY_Q)
 	var primero_tumbado: bool = (tumbado.get("en_suelo") as bool) and not (de_pie.get("en_suelo") as bool)
 	await _pulsar(KEY_Q)
-	_comprobar("funciona en la cara inferior con orden, apoyo y postura", recogidos_abajo and primero_tumbado and Verif.postura_abajo_valida(mundo, de_pie, radio, false) and Verif.postura_abajo_valida(mundo, tumbado, radio, true) and (mochila.call("esta_vacia") as bool) and Verif.interfaz_coincide(interfaz, mochila) and Verif.invariante_conservacion(mundo, mochila, pinza, self))
+	_comprobar("funciona en la cara inferior con orden, apoyo y postura", recogidos_abajo and primero_tumbado and Verif.postura_abajo_valida(mundo, de_pie, planeta, false) and Verif.postura_abajo_valida(mundo, tumbado, planeta, true) and (mochila.call("esta_vacia") as bool) and Verif.interfaz_coincide(interfaz, mochila) and Verif.invariante_conservacion(mundo, mochila, pinza, self))
 
 
 func _pulsar(tecla: Key) -> void:
