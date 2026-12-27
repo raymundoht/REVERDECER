@@ -167,7 +167,7 @@ func _probar_pinza_inferior(escena: Node, planeta: Node3D, jugador: CharacterBod
 	mundo.call("devolver_al_suelo", id, superficie + superficie.normalized() * altura, jugador.global_basis)
 	pinza.call("interactuar")
 	_comprobar("recoge en la cara inferior", punto.get_child_count() == 1 and not (registro.get("en_suelo") as bool))
-	pinza.call("interactuar")
+	pinza.call("soltar_ultimo")
 	_comprobar("suelta en la cara inferior", punto.get_child_count() == 0 and (registro.get("en_suelo") as bool))
 	_comprobar("lo soltado queda apoyado abajo", absf((registro.get("posicion") as Vector3).length() - (radio + altura)) < 0.01)
 

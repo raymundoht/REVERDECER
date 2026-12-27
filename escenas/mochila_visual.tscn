@@ -1,0 +1,116 @@
+[gd_scene load_steps=13 format=3]
+
+[sub_resource type="StandardMaterial3D" id="mat_verde"]
+albedo_color = Color(0.2863, 0.4824, 0.4549, 1)
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="mat_crema"]
+albedo_color = Color(0.949, 0.8078, 0.6902, 1)
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="mat_brote"]
+albedo_color = Color(0.6627, 0.7922, 0.4314, 1)
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="mat_luz"]
+albedo_color = Color(0.298, 0.902, 1, 1)
+roughness = 0.15
+emission_enabled = true
+emission = Color(0.298, 0.902, 1, 1)
+emission_energy_multiplier = 1.6
+
+[sub_resource type="StandardMaterial3D" id="mat_rollo"]
+albedo_color = Color(0.7843, 0.3804, 0.1725, 1)
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="mat_correa"]
+albedo_color = Color(0.3059, 0.2824, 0.2706, 1)
+roughness = 0.75
+
+[sub_resource type="BoxMesh" id="malla_caja"]
+material = SubResource("mat_verde")
+size = Vector3(0.55, 0.47, 0.24)
+
+[sub_resource type="BoxMesh" id="malla_bloque_lateral"]
+material = SubResource("mat_crema")
+size = Vector3(0.09, 0.28, 0.18)
+
+[sub_resource type="BoxMesh" id="malla_luz"]
+material = SubResource("mat_luz")
+size = Vector3(0.16, 0.06, 0.09)
+
+[sub_resource type="BoxMesh" id="malla_tallo"]
+material = SubResource("mat_brote")
+size = Vector3(0.03, 0.12, 0.025)
+
+[sub_resource type="SphereMesh" id="malla_hoja"]
+material = SubResource("mat_brote")
+radius = 0.055
+height = 0.11
+radial_segments = 12
+rings = 6
+
+[sub_resource type="CylinderMesh" id="malla_rollo"]
+material = SubResource("mat_rollo")
+top_radius = 0.1
+bottom_radius = 0.1
+height = 0.66
+radial_segments = 14
+
+[sub_resource type="CylinderMesh" id="malla_correa"]
+material = SubResource("mat_correa")
+top_radius = 0.106
+bottom_radius = 0.106
+height = 0.045
+radial_segments = 14
+
+[node name="MochilaVisual" type="Node3D"]
+
+[node name="CajaPrincipal" type="MeshInstance3D" parent="."]
+mesh = SubResource("malla_caja")
+
+[node name="BloqueIzquierdo" type="MeshInstance3D" parent="."]
+position = Vector3(-0.3, -0.02, -0.01)
+mesh = SubResource("malla_bloque_lateral")
+
+[node name="BloqueDerecho" type="MeshInstance3D" parent="."]
+position = Vector3(0.3, -0.02, -0.01)
+mesh = SubResource("malla_bloque_lateral")
+
+[node name="LuzSuperior" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.255, 0.02)
+mesh = SubResource("malla_luz")
+
+[node name="TalloBrote" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.02, 0.125)
+mesh = SubResource("malla_tallo")
+
+[node name="HojaIzquierda" type="MeshInstance3D" parent="."]
+position = Vector3(-0.055, 0.045, 0.13)
+rotation = Vector3(0, 0, 0.55)
+scale = Vector3(1, 0.65, 0.35)
+mesh = SubResource("malla_hoja")
+
+[node name="HojaDerecha" type="MeshInstance3D" parent="."]
+position = Vector3(0.055, 0.045, 0.13)
+rotation = Vector3(0, 0, -0.55)
+scale = Vector3(1, 0.65, 0.35)
+mesh = SubResource("malla_hoja")
+
+[node name="RolloInferior" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.32, 0.01)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("malla_rollo")
+
+[node name="CorreaIzquierda" type="MeshInstance3D" parent="."]
+position = Vector3(-0.18, -0.32, 0.01)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("malla_correa")
+
+[node name="CorreaDerecha" type="MeshInstance3D" parent="."]
+position = Vector3(0.18, -0.32, 0.01)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("malla_correa")
+
+[node name="PuntoEntrada" type="Node3D" parent="."]
+position = Vector3(0, 0.22, 0.02)

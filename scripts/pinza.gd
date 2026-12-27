@@ -1,19 +1,27 @@
 class_name Pinza
 extends Node3D
-## Recoge un residuo del almacen como nodo temporal y lo devuelve al soltar.
+## Recoge residuos del almacen hacia la mochila y suelta el ultimo con Q.
 
 const Geometria = preload("res://scripts/geometria_planetaria.gd")
 const TipoDatosResiduo = preload("res://scripts/datos_residuo.gd")
+const TipoMochila = preload("res://scripts/mochila.gd")
 const TipoObjetoRecogible = preload("res://scripts/objeto_recogible.gd")
 const TipoRegistro = preload("res://scripts/registro_residuo.gd")
+const DESTINO_MOCHILA_DEFECTO := Vector3(-0.48, 0.35, 1.49)
 
 @export var alcance: float = 2.0
 @export_range(0.0, 180.0, 1.0) var angulo_cono_frontal: float = 70.0
+@export_range(0.05, 1.0, 0.01) var duracion_guardado: float = 0.25
+@export_range(0.0, 0.5, 0.01) var fraccion_pausa_pinza: float = 0.32
 
 var _objeto_sujeto: TipoObjetoRecogible = null
 var _id_sujeto: int = -1
+var _base_local_sujeta := Basis.IDENTITY
+var _tiempo_guardado: float = 0.0
 var _planeta: Node3D = null
 var _residuos_mundo: Node3D = null
+var _mochila: TipoMochila = null
+var _punto_entrada_mochila: Node3D = null
 
 @onready var _punto_sujecion: Node3D = $PuntoSujecion
 @onready var _cuerpo: Node3D = get_parent() as Node3D
@@ -24,17 +32,92 @@ func _ready() -> void:
 	_buscar_dependencias()
 
 
+func _physics_process(delta: float) -> void:
+	if _objeto_sujeto == null:
+		return
+	_tiempo_guardado += delta
+	var progreso: float = clampf(_tiempo_guardado / maxf(duracion_guardado, 0.01), 0.0, 1.0)
+	if progreso >= 1.0:
+		_completar_guardado()
+		return
+	if progreso <= fraccion_pausa_pinza:
+		_objeto_sujeto.position = Vector3.ZERO
+		_objeto_sujeto.basis = _base_local_sujeta
+		return
+	var tramo: float = (progreso - fraccion_pausa_pinza) / maxf(1.0 - fraccion_pausa_pinza, 0.01)
+	var suave: float = tramo * tramo * (3.0 - 2.0 * tramo)
+	var arco: Vector3 = Vector3.UP * (0.35 * sin(suave * PI))
+	_objeto_sujeto.position = Vector3.ZERO.lerp(_destino_guardado_local(), suave) + arco
+	_objeto_sujeto.basis = _base_local_sujeta * lerpf(1.0, 0.25, suave)
+
+
 func _unhandled_input(evento: InputEvent) -> void:
 	if evento.is_action_pressed("usar_pinza"):
-		interactuar()
+		recoger()
+		get_viewport().set_input_as_handled()
+	elif evento.is_action_pressed("soltar_objeto"):
+		soltar_ultimo()
 		get_viewport().set_input_as_handled()
 
 
 func interactuar() -> void:
+	recoger()
+
+
+func recoger() -> bool:
+	_buscar_dependencias()
+	var se_lleno_al_completar: bool = false
 	if _objeto_sujeto != null:
-		_soltar()
-	else:
-		_recoger_mas_cercano()
+		var estaba_llena: bool = _mochila != null and _mochila.esta_llena()
+		_completar_guardado()
+		se_lleno_al_completar = not estaba_llena and _mochila != null and _mochila.esta_llena()
+	if _residuos_mundo == null or _mochila == null:
+		return false
+	if _mochila.esta_llena():
+		if not se_lleno_al_completar:
+			_mochila.notificar_llena()
+		return false
+	var mejor: TipoRegistro = _buscar_residuo_mas_cercano()
+	if mejor == null or not (_residuos_mundo.call("retirar", mejor.id) as bool):
+		return false
+	var datos: TipoDatosResiduo = _residuos_mundo.call("datos_tipo", mejor.tipo) as TipoDatosResiduo
+	var nodo: TipoObjetoRecogible = datos.escena.instantiate() as TipoObjetoRecogible
+	nodo.datos = datos
+	_punto_sujecion.add_child(nodo)
+	nodo.global_basis = mejor.orientacion
+	nodo.position = Vector3.ZERO
+	_objeto_sujeto = nodo
+	_id_sujeto = mejor.id
+	_base_local_sujeta = nodo.basis
+	_tiempo_guardado = 0.0
+	return true
+
+
+func soltar_ultimo() -> bool:
+	_buscar_dependencias()
+	if _objeto_sujeto != null:
+		_completar_guardado()
+	if _planeta == null or _residuos_mundo == null or _mochila == null or _mochila.esta_vacia():
+		return false
+	var id: int = _mochila.sacar_ultimo()
+	var registros: Array = _residuos_mundo.call("obtener_registros") as Array
+	if id < 0 or id >= registros.size():
+		return false
+	var registro: TipoRegistro = registros[id] as TipoRegistro
+	var datos: TipoDatosResiduo = _residuos_mundo.call("datos_tipo", registro.tipo) as TipoDatosResiduo
+	var centro: Vector3 = _planeta.global_position
+	var radio: float = _planeta.get("radio") as float
+	var posicion: Vector3 = Geometria.proyectar(
+		_punto_sujecion.global_position, centro, radio, datos.altura_apoyo
+	)
+	var arriba_destino: Vector3 = Geometria.vertical(posicion, centro)
+	var orientacion: Basis = Geometria.transportar_marco(
+		registro.orientacion, Geometria.vertical(registro.posicion, centro), arriba_destino
+	).scaled_local(registro.orientacion.get_scale())
+	if not (_residuos_mundo.call("devolver_al_suelo", id, posicion, orientacion) as bool):
+		_mochila.agregar(id)
+		return false
+	return true
 
 
 func esta_sujetando() -> bool:
@@ -49,13 +132,28 @@ func objeto_sujeto() -> TipoObjetoRecogible:
 	return _objeto_sujeto
 
 
-func _recoger_mas_cercano() -> void:
-	_buscar_dependencias()
+func _completar_guardado() -> void:
+	if _objeto_sujeto == null:
+		return
+	var nodo: TipoObjetoRecogible = _objeto_sujeto
+	var id: int = _id_sujeto
+	_objeto_sujeto = null
+	_id_sujeto = -1
+	_tiempo_guardado = 0.0
+	_punto_sujecion.remove_child(nodo)
+	nodo.queue_free()
+	if _mochila != null and _mochila.agregar(id):
+		return
 	if _residuos_mundo == null:
 		return
-	var candidatos: Array = _residuos_mundo.call(
-		"todos_en_radio", global_position, alcance
-	) as Array
+	var registros: Array = _residuos_mundo.call("obtener_registros") as Array
+	if id >= 0 and id < registros.size():
+		var registro: TipoRegistro = registros[id] as TipoRegistro
+		_residuos_mundo.call("devolver_al_suelo", id, registro.posicion, registro.orientacion)
+
+
+func _buscar_residuo_mas_cercano() -> TipoRegistro:
+	var candidatos: Array = _residuos_mundo.call("todos_en_radio", global_position, alcance) as Array
 	var mejor: TipoRegistro = null
 	var distancia_menor: float = alcance
 	for entrada: RefCounted in candidatos:
@@ -66,20 +164,7 @@ func _recoger_mas_cercano() -> void:
 		if distancia <= distancia_menor:
 			distancia_menor = distancia
 			mejor = registro
-	if mejor == null:
-		return
-	if not (_residuos_mundo.call("retirar", mejor.id) as bool):
-		return
-	var datos: TipoDatosResiduo = _residuos_mundo.call(
-		"datos_tipo", mejor.tipo
-	) as TipoDatosResiduo
-	var nodo: TipoObjetoRecogible = datos.escena.instantiate() as TipoObjetoRecogible
-	nodo.datos = datos
-	_punto_sujecion.add_child(nodo)
-	nodo.global_basis = mejor.orientacion
-	nodo.global_position = _punto_sujecion.global_position
-	_objeto_sujeto = nodo
-	_id_sujeto = mejor.id
+	return mejor
 
 
 func _esta_en_cono_frontal(posicion_objetivo: Vector3) -> bool:
@@ -90,35 +175,13 @@ func _esta_en_cono_frontal(posicion_objetivo: Vector3) -> bool:
 		return true
 	var frente: Vector3 = -_cuerpo.global_basis.z
 	frente -= arriba * frente.dot(arriba)
-	var coseno_limite: float = cos(deg_to_rad(angulo_cono_frontal))
-	return frente.normalized().dot(hacia_objeto.normalized()) >= coseno_limite
+	return frente.normalized().dot(hacia_objeto.normalized()) >= cos(deg_to_rad(angulo_cono_frontal))
 
 
-func _soltar() -> void:
-	_buscar_dependencias()
-	if _planeta == null or _residuos_mundo == null:
-		return
-	var centro: Vector3 = _planeta.global_position
-	var radio: float = _planeta.get("radio") as float
-	var posicion: Vector3 = Geometria.proyectar(
-		_punto_sujecion.global_position,
-		centro,
-		radio,
-		_objeto_sujeto.altura_apoyo
-	)
-	var arriba_destino: Vector3 = Geometria.vertical(posicion, centro)
-	var escala: Vector3 = _objeto_sujeto.global_basis.get_scale()
-	var orientacion: Basis = Geometria.transportar_marco(
-		_objeto_sujeto.global_basis,
-		_jugador.global_basis.y,
-		arriba_destino
-	).scaled_local(escala)
-	_residuos_mundo.call("devolver_al_suelo", _id_sujeto, posicion, orientacion)
-	var nodo: TipoObjetoRecogible = _objeto_sujeto
-	_objeto_sujeto = null
-	_id_sujeto = -1
-	_punto_sujecion.remove_child(nodo)
-	nodo.queue_free()
+func _destino_guardado_local() -> Vector3:
+	if _punto_entrada_mochila != null:
+		return _punto_sujecion.to_local(_punto_entrada_mochila.global_position)
+	return DESTINO_MOCHILA_DEFECTO
 
 
 func _buscar_dependencias() -> void:
@@ -126,3 +189,7 @@ func _buscar_dependencias() -> void:
 		_planeta = get_tree().get_first_node_in_group("planeta") as Node3D
 	if _residuos_mundo == null:
 		_residuos_mundo = get_tree().get_first_node_in_group("residuos_mundo") as Node3D
+	if _mochila == null and _jugador != null:
+		_mochila = _jugador.get_node_or_null("Mochila") as TipoMochila
+	if _punto_entrada_mochila == null and _cuerpo != null:
+		_punto_entrada_mochila = _cuerpo.get_node_or_null("MochilaVisual/PuntoEntrada") as Node3D
