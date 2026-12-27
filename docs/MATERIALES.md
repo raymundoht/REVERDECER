@@ -18,7 +18,7 @@ Cada objeto recogido se puede **vender** por créditos o **guardar** en la nave 
 Los residuos nuevos necesitan modelos propios: placas de circuito, cables y baterías; restos de comida, madera y hojas secas.
 
 ## Agua
-El agua contaminada ocupa los valles del relieve. Se purifica por etapas, y cada una es una mejora que se construye:
+El agua contaminada ocupa un río y varios lagos pequeños en los valles del relieve. Se purifica por etapas, y cada una es una mejora que se construye:
 
 1. **Arena de vidrio:** retiene sólidos. El agua pasa de marrón a turbia.
 2. **Carbón activado:** atrapa químicos, olor y color. Queda transparente.

@@ -39,8 +39,8 @@ Actualizado: 2026-12-27. **Aquí se controla todo el proyecto:** cada pedido nue
   - Nemotron (NVIDIA) ya no se usa: lo pidió la persona usuaria el 2026-12-27. Si Codex y Gemini se quedan sin cuota, se espera.
 
 ## Siguiente tarea
-1. En curso, a la vez: **1.9** Interior de la nave, **1.11** Objetos que ruedan y **1.12** Suelo y basura.
-2. Luego: **2.4** Comprar mejoras.
+1. En curso, a la vez: **1.9** Interior de la nave, **1.11** Objetos que ruedan, **1.12** Suelo y basura y **1.14** Rocas por todo el planeta.
+2. Luego: **1.15** Río y lagos y **2.4** Comprar mejoras.
 
 ### Ramas de las tareas en curso
 Reanudadas el 2026-12-27 a las 11:23 a. m. Esto sirve para retomarlas si se vuelven a detener.
@@ -76,8 +76,15 @@ Cada punto está pensado para una sesión.
 - [~] 1.11 Objetos con peso: al soltarlos caen, ruedan un poco cuesta abajo según su forma y la pendiente, y se quedan quietos. Vale para la pinza y el inventario (después de 1.7)
 - [~] 1.12 Suelo y basura (después de 1.10). La luz y la niebla se quedan como están
   - Suelo sucio: tierra naranja con manchas ocres, rojizas y moradas, piedritas, grietas y arbustos de coral
-  - Basura: unos 12 basureros enormes que se noten de lejos y poca basura suelta entre ellos; siguen siendo 6000 objetos y todos se pueden recoger. Alguno queda cerca de la nave para empezar
+  - Basura: unos 12 basureros enormes que se noten de lejos, separados de forma pareja por todo el planeta, y alguno cerca de la nave para empezar. Siguen siendo 6000 objetos y todos se pueden recoger
+  - Cambio pedido el 2026-12-27: la basura y los tres materiales se reparten bien por todo el planeta. Entre basureros hay basura suelta y montoncitos (alrededor del 40 % del total), sin regiones vacías
 - [x] 1.13 Cielo: desde el suelo se ven otros planetas, uno con anillos, sobre el cielo violeta actual. Al alejar el zoom, el cielo pasa poco a poco a espacio oscuro lleno de estrellas, con el planeta completo en medio
+
+- [~] 1.14 Rocas bien repartidas por todo el planeta, no solo en las montañas: también en el llano debe haber rocas medianas, riscos y grupos con separación natural (pedido el 2026-12-27; el paisaje actual gustó y se conserva)
+- [ ] 1.15 Río y pequeños lagos, en las franjas donde va a haber agua (después de 1.12 y 1.14; pedido el 2026-12-27)
+  - Un río que recorra un cauce largo y varios lagos pequeños repartidos por el planeta, con orillas y suelo húmedo
+  - El agua empieza sucia por la basura; limpiarla con filtros es 4.3 y 4.4
+  - Rocas, basureros, nave y tiendas quedan fuera del agua; algo de basura puede estar en las orillas
 
 ### 2. Economía y herramientas
 - [x] 2.1 Mochila de 12 objetos y su indicador
@@ -101,7 +108,7 @@ Cada punto está pensado para una sesión.
 Diseño en `docs/MATERIALES.md`.
 - [ ] 4.1 Más materiales con un uso claro: electrónica y residuos orgánicos
 - [ ] 4.2 Taller en la nave y las tiendas: procesar materiales, fabricar con recetas y mejorar robots y herramientas
-- [ ] 4.3 Agua contaminada por la basura, en los valles
+- [ ] 4.3 Contaminación del río y los lagos de 1.15: nivel de suciedad según la basura que tengan cerca
 - [ ] 4.4 Fabricar filtros por etapas, mejorar la purificación y recuperar lagos
 - [ ] 4.5 Energía solar y electrólisis dentro de la nave: oxígeno e hidrógeno
 
